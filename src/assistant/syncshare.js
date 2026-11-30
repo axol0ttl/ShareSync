@@ -9,17 +9,18 @@ export function syncShareContext() {
   const menu = document.querySelector('.usermenu, [data-region="user-menu"]');
   const profile = menu?.querySelector('a[href*="/user/profile.php"], a[href*="/user/view.php"]') ||
     document.querySelector('.logininfo a[href*="/user/"]');
-  const config = [...document.scripts].find(s => s.textContent.includes('M.cfg') && /"userid"/i.test(s.textContent));
+  const config = [...document.scripts].find(s => /M\.cfg\s*=/.test(s.textContent))?.textContent || '';
+  const configId = key => positiveId(config.match(new RegExp('"' + key + '"\\s*:\\s*"?(\\d+)', 'i'))?.[1]);
   const user = document.querySelector('body[data-userid], [data-region="user-menu"][data-userid], [data-region="drawer"][data-user-id]');
   const pageIds = new Set([...document.querySelectorAll('[data-userid], [data-user-id]')]
     .filter(el => !el.closest('.que')).map(el => positiveId(el.dataset.userid || el.dataset.userId)).filter(Boolean));
-  const moodleId = positiveId(config?.textContent.match(/"userid"\s*:\s*"?(\d+)/i)?.[1]) ||
+  const moodleId = configId('userId') ||
     positiveId(user?.dataset.userid || user?.dataset.userId) ||
     positiveId(profile && new URL(profile.href).searchParams.get('id')) ||
     (pageIds.size === 1 ? [...pageIds][0] : undefined);
   return {
-    courseId: positiveId(classes.match(/\bcourse-(\d+)\b/)?.[1] || courseId),
-    quizId: positiveId(classes.match(/\bcmid-(\d+)\b/)?.[1] || quizId),
+    courseId: positiveId(classes.match(/\bcourse-(\d+)\b/)?.[1] || courseId) || configId('courseId'),
+    quizId: positiveId(classes.match(/\bcmid-(\d+)\b/)?.[1] || quizId) || configId('contextInstanceId'),
     attemptId: positiveId(attemptId), moodleId
   };
 }
@@ -57,14 +58,46 @@ function signature(node) {
   return { hash, anchors };
 }
 
+// In the v2 protocol subquestion anchors use the Moodle control index, not DOM order.
+function compoundQuestion(it) {
+  const formulation = it.que.querySelector('.formulation')?.cloneNode(true);
+  if (!formulation) return;
+  formulation.querySelectorAll('div.answer,table.answer,fieldset.answer,select.select,input[type="text"],.subquestion,.feedbackspan,.specificfeedback,.outcome,.accesshide').forEach(n => n.remove());
+  let hash = identity(formulation.innerText || formulation.textContent);
+  const parts = it.gaps.map(g => {
+    const control = g.radio ? g.radios[0] : g.el;
+    const index = control.name?.match(/(?:sub|_p)(\d+)/)?.[1];
+    if (index == null) return null;
+    if (g.radio) {
+      const signatures = g.radios.map(el => signature(optionLabel(el)));
+      return { index: Number(index), type: 'mc_single', hash: compound(signatures.map(s => s.hash)), anchors: signatures.map(s => s.anchors) };
+    }
+    if (control.tagName === 'SELECT') {
+      const hashes = [...control.options].filter(o => o.value.trim()).map(o => identity(o.text));
+      return { index: Number(index), type: 'cb', hash: compound(hashes) };
+    }
+    return { index: Number(index), type: 'sa', hash: 0 };
+  });
+  if (parts.some(p => !p)) return;
+  for (const type of ['mc_single', 'cb', 'sa']) {
+    for (const part of parts.filter(p => p.type === type)) hash = compound([hash, part.hash]);
+  }
+  return { hash, parts };
+}
+
 export function syncShareQuestion(it) {
-  if (!['radio', 'checkbox', 'text', 'match'].includes(it.kind)) return;
+  if (it.type === 'ddwtos') return;
   const flag = it.que.querySelector('.questionflagpostdata');
   const flagData = new URLSearchParams(flag?.value);
   const questionId = positiveId(new URLSearchParams(flag?.dataset.originalValue).get('qid')) ||
     positiveId(flagData.get('actualQid')) || positiveId(flagData.get('qid'));
   const questionType = it.type || 'multichoice';
   const qt = it.que.querySelector('.qtext')?.cloneNode(true);
+  if (it.kind === 'cloze') {
+    const info = compoundQuestion(it);
+    if (!info) return;
+    return { query: { questionType, questionIdentity: String(info.hash), ...(questionId && { questionId }) }, parts: info.parts };
+  }
   if (!qt) return;
   qt.querySelectorAll('.accesshide').forEach(el => el.remove());
   let hash = identity(qt.innerText || qt.textContent);
@@ -93,7 +126,9 @@ export function syncShareAnswers(group, solutions, answers, notices) {
     const locked = solution.suggestionsLock;
     if (locked) notices.push('SyncShare · ' + (locked.message || 'Доступ к подсказкам ограничен.'));
     const matched = group.wire.kind === 'match';
-    const fieldIndex = matched ? matchAnchor(solution.anchor, anchors) : 0;
+    const parts = group.syncShare.parts;
+    const fieldIndex = parts ? parts.findIndex(p => p.index === solution.anchor?.index && p.type === solution.anchor?.__type)
+      : matched ? matchAnchor(solution.anchor, anchors) : 0;
     const field = group.fields[fieldIndex];
     if (!field) continue;
     function add(item, submission) {
@@ -102,9 +137,9 @@ export function syncShareAnswers(group, solutions, answers, notices) {
       let plan, label = item.label;
       if (field.kind === 'text') {
         plan = { value: typeof item.data === 'string' ? item.data : item.label };
-      } else if (field.kind === 'radio' || matched) {
-        const choices = matched ? field.options.map(o => [o.text]) : anchors;
-        let index = matchAnchor(matched ? item.data : item.data?.anchor, choices);
+      } else if (field.kind === 'radio' || field.kind === 'select') {
+        const choices = field.kind === 'select' ? field.options.map(o => [o.text]) : parts?.[fieldIndex]?.anchors || anchors;
+        let index = matchAnchor(field.kind === 'select' ? item.data : item.data?.anchor, choices);
         if (index < 0) index = matchAnchor(item.label, choices);
         if (index >= 0) plan = { picks: [index] };
       } else if (field.kind === 'checkbox') {

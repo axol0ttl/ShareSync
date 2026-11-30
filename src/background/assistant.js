@@ -1,3 +1,4 @@
+import { askAI } from './ai';
 import { browser, polyUrl } from '../assistant/api';
 
 const api = 'https://api.skipedu.xyz';
@@ -29,6 +30,10 @@ async function handle(m, sender) {
   }
   if (tab == null) throw new Error('Вкладка недоступна.');
   switch (m.op) {
+    case 'ai':
+      if (!isOpen(sender.url) && !new URL(sender.url).pathname.endsWith('/mod/quiz/attempt.php'))
+        throw new Error('Откройте страницу задания.');
+      return askAI(m.question);
     case 'settings':
       await browser.tabs.create({ url: optionsUrl + '?course=' + encodeURIComponent(m.course || '') });
       return true;
@@ -76,7 +81,7 @@ async function handle(m, sender) {
       const frames = isOpen(sender.url) ? await browser.webNavigation.getAllFrames({ tabId: tab }) : [{ frameId: 0 }];
       const reports = await Promise.all(frames.filter(f => f.frameId === 0 || isOpen(f.url)).map(async f => {
         try {
-          const report = await toFrame(tab, f.frameId, { op: 'scan', course: m.course, refresh: m.refresh });
+          const report = await toFrame(tab, f.frameId, { op: 'scan', course: m.course, refresh: m.refresh, ai: m.ai });
           return report && { ...report, frameId: f.frameId };
         } catch { return null; } // A frame can navigate while its answers are loading.
       }));

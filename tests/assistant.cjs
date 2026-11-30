@@ -249,3 +249,104 @@ test('Moodle match associates each SyncShare solution with its named row, includ
     assert.equal(p.w.document.querySelector('select').value,'');
   } finally { p.w.close(); }
 });
+
+test('dl-hum compound question uses course metadata and maps source answers to the Moodle subquestion index', async () => {
+  const html = '<script>M.cfg={"courseId":19,"userId":43,"contextInstanceId":27};</script>' +
+    '<div class="que multianswer"><div class="formulation">One <input name="q1:1_sub5_answer" type="text"> two ' +
+    '<select class="select" name="q1:1_sub2_answer"><option value=""></option><option value="2">Yes</option></select></div></div>';
+  const page = extension({}, url => {
+    const params = new URL(url).searchParams;
+    assert.equal(params.get('questionType'),'multianswer');
+    assert.equal(params.get('moodleId'),'43');
+    assert.equal(params.get('courseId'),'19');
+    assert.equal(params.get('quizId'),'27');
+    // v2 hashes "One  two ", then the select options, then the text control.
+    const identity = text => [...text].reduce((n,c) => n + 31*c.charCodeAt(0), 7);
+    const compound = (...parts) => parts.reduce((n,p) => n+(p<<5)-p,7);
+    assert.equal(params.get('questionIdentity'),String(compound(compound(identity('onetwo'),compound(identity('yes'))),0)));
+    return ok([{anchor:{index:2,__type:'cb'}, suggestions:[{label:'Yes',data:'Yes',correctness:2}]},
+      {anchor:{index:5,__type:'sa'}, suggestions:[{label:'First',data:'First',correctness:2}]}]);
+  });
+  const p = page('https://dl-hum.spbstu.ru/mod/quiz/attempt.php?attempt=81', html);
+  try {
+    await until(() => p.root.querySelectorAll('details').length === 2);
+    p.root.querySelector('.primary').click();
+    await until(() => p.w.document.querySelector('select').value === '2');
+    assert.equal(p.w.document.querySelector('input').value,'First');
+  } finally { p.w.close(); }
+});
+
+const aiResponses = {
+  Gemini: { host:'generativelanguage.googleapis.com', key:'x-goog-api-key', format: t => ({candidates:[{content:{parts:[{text:t}]}}]}) },
+  OpenAI: { host:'api.openai.com', key:'Authorization', format: t => ({output:[{type:'message',content:[{type:'output_text',text:t}]}]}) },
+  Claude: { host:'api.anthropic.com', key:'x-api-key', format: t => ({content:[{type:'text',text:t}]}) },
+  DeepSeek: { host:'api.deepseek.com', key:'Authorization', format: t => ({choices:[{message:{content:t}}]}) }
+};
+
+for (const [name, api] of Object.entries(aiResponses)) {
+  test(name + ' solves the six-card Moodle question on demand using only its own key', async () => {
+    const words = ['gang','raid','reward','investigators','witness','cash'];
+    const locations = ['large','about the','from a','involved in the','Police','add to the'];
+    const drops = locations.map((s,i) => s + ' <span class="place'+(i+1)+' drop active group1">Blank</span>').join(' ');
+    const cards = words.map((w,i) => '<span class="draghome choice'+(i+1)+' group1 dragplaceholder">'+w+'</span>'+
+      '<span class="draghome user-select-none choice'+(i+1)+' group1 unplaced">'+w+'</span>').join(' ');
+    const places = words.map((_,i) => '<input type="hidden" class="placeinput place'+(i+1)+' group1" value="0">').join('');
+    const html = '<form><div class="que ddwtos"><div class="formulation"><div class="qtext">'+drops+'</div>'+cards+places+'</div></div></form>';
+    const indices = [2,0,5,1,3,4];
+    let calls = 0;
+    const page = extension({ aiProvider:name, ['ai:'+name]:{key:'test-'+name,model:'test-model'} }, (url, request) => {
+      calls++;
+      assert.equal(new URL(url).host,api.host);
+      assert.match(request.headers[api.key],new RegExp('test-'+name+'$'));
+      assert.equal(request.credentials,'omit');
+      assert.match(request.body,/\{\{sub\}\}/);
+      assert.match(request.body,/investigators/);
+      assert.doesNotMatch(request.body,/school\.test|spbstu|attempt=|test-(?:OpenAI|Gemini|DeepSeek|Claude)/);
+      return ok(api.format(JSON.stringify({answers:indices.map(i=>[i])})));
+    });
+    const p = page('https://dl-hum.spbstu.ru/mod/quiz/attempt.php?attempt=81',html);
+    const d = p.w.document;
+    let moving;
+    for (const el of d.querySelectorAll('.drop,.draghome'))
+      el.getBoundingClientRect = () => ({left:0,top:0,width:60,height:20});
+    d.addEventListener('mousedown',e => {moving=e.target.closest('.unplaced');});
+    d.addEventListener('mouseup',e => {
+      if (!moving || !e.target.matches('.drop')) return;
+      const n=e.target.className.match(/place(\d+)/)[1], c=moving.className.match(/choice(\d+)/)[1];
+      d.querySelector('input.place'+n).value=c;
+      moving.classList.remove('unplaced'); moving.classList.add('placed','inplace'+n); moving=null;
+    });
+    try {
+      await until(() => p.root.querySelector('.status').textContent.includes('0 из 6'));
+      assert.equal(calls,0);
+      assert.equal(p.root.querySelector('.version').textContent,'SyncShare 1.0');
+      p.root.querySelector('.ai').click();
+      await until(() => p.root.querySelectorAll('details').length === 6);
+      assert.deepEqual([...p.root.querySelectorAll('summary b')].map(el=>el.textContent),indices.map(i=>words[i]));
+      assert.deepEqual([...d.querySelectorAll('input')].map(el=>el.value),Array(6).fill('0'));
+      p.root.querySelector('.primary').click();
+      await until(() => d.querySelector('input.place6').value === '5');
+      assert.deepEqual([...d.querySelectorAll('input')].map(el=>el.value),indices.map(i=>String(i+1)));
+      assert.equal(calls,1);
+    } finally {p.w.close();}
+  });
+}
+
+test('OpenEdu explicit AI click reports a provider error without leaking a key or losing database answers', async () => {
+  const storage = {aiProvider:'Claude','ai:Claude':{key:'test-secret'},'poly:*':['https://polyvsp.ru/eco/']};
+  let calls=0;
+  const page = extension(storage, url => {
+    if (url.includes('polyvsp')) return {ok:true,text:async()=>'<table><tr><td>What is the capital of France?</td><td>Paris</td></tr></table>'};
+    calls++;
+    return {ok:false,status:401,json:async()=>({message:'test-secret'})};
+  });
+  const p = page('https://courses.openedu.ru/problem',textField('a','What is the capital of France?'));
+  try {
+    await until(()=>p.root.querySelector('details'));
+    p.root.querySelector('.ai').click();
+    await until(()=>p.root.querySelector('.notes').textContent.includes('401'));
+    assert.equal(calls,1);
+    assert.doesNotMatch(p.root.textContent,/test-secret/);
+    assert.equal(p.root.querySelector('summary b').textContent,'Paris');
+  } finally {p.w.close();}
+});

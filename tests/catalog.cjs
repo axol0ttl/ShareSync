@@ -17,15 +17,35 @@ test('selecting subjects preserves legacy URLs and binds them to the current Ope
     return { ok: true, text: async () => '<h2><a href="/eco/">Экология</a></h2><h2><a href="/math/">Математика</a></h2><h2><a href="https://example.org/private/">Посторонняя ссылка</a></h2>' };
   };
   w.browser = Object.assign(new w.Object(), {
+    runtime: { getManifest: () => ({ version:'1.1.0' }) },
     tabs: { query: async () => [] },
     storage: { local: {
       get: async keys => Object.fromEntries([].concat(keys).map(k => [k, storage[k]])),
-      set: async values => Object.assign(storage, values)
+      set: async values => Object.assign(storage, values),
+      remove: async keys => [].concat(keys).forEach(k => delete storage[k])
     } }
   });
   try {
     w.eval(fs.readFileSync('dist/src/options.js','utf8'));
     await tick();
+    assert.equal(byId('version').textContent, 'SyncShare 1.1.0');
+    byId('ai-key').value = 'demo-google';
+    byId('ai').dispatchEvent(new w.Event('submit', {cancelable:true}));
+    await tick();
+    assert.equal(storage.aiProvider,'Gemini');
+    assert.equal(byId('ai-key').value,'');
+    byId('ai-provider').value = 'Claude';
+    byId('ai-provider').dispatchEvent(new w.Event('change'));
+    await tick();
+    byId('ai-key').value = 'demo-anthropic';
+    byId('ai').dispatchEvent(new w.Event('submit', {cancelable:true}));
+    await tick();
+    assert.equal(storage.aiProvider,'Claude');
+    byId('ai-forget').click();
+    await tick();
+    assert.equal(storage['ai:Claude'],undefined);
+    assert.equal(storage.aiProvider,undefined);
+    assert.equal(storage['ai:Gemini'].key,'demo-google');
     assert.equal(byId('course').value, 'A+B+C');
     assert.equal(byId('course-list').querySelectorAll('input').length, 3);
     byId('course-search').value = 'ЭКОЛ';

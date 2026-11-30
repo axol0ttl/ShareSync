@@ -1,3 +1,4 @@
+import { solveGroups } from './ai';
 import { browser, send, sourceKey } from './api';
 import { courseKey, openQuestions, openSkipAnswers, parsePolyvsp, polyAnswers } from './openedu';
 import { moodleQuestions, moodleAnswers } from './moodle';
@@ -7,7 +8,7 @@ import { applyAnswer, filled } from './fields';
 const open = /(^|\.)openedu\.ru$/i.test(location.hostname);
 const collect = open ? openQuestions : moodleQuestions;
 const ttl = 12 * 3600_000;
-let lastLookup, snapshot;
+let lastLookup, snapshot, lastAI;
 let sequence = 0;
 const documentId = Math.random().toString(36).slice(2);
 
@@ -85,12 +86,14 @@ async function scan(request) {
     lastLookup = { key, promise: groups.length ? lookup(groups, course, context) : Promise.resolve({ answers: [], notices: [] }) };
   }
   const current = lastLookup;
+  if (request.ai && groups.length) lastAI = { key, promise: solveGroups(groups) };
+  const ai = lastAI?.key === key ? await lastAI.promise : null;
   const { answers, notices } = await current.promise;
   if (current !== lastLookup) return null;
   const entries = [];
   groups.forEach((g, i) => g.fields.forEach((field, j) => {
     const unique = new Map();
-    for (const a of answers[i][j]) {
+    for (const a of [...answers[i][j], ...(ai?.answers[i][j] || [])]) {
       const id = JSON.stringify([a.source, a.value, a.picks, a.label]);
       if (!unique.has(id) || (unique.get(id).manual && !a.manual)) unique.set(id, a);
     }
@@ -98,7 +101,7 @@ async function scan(request) {
   }));
   const token = documentId + '-' + ++sequence;
   snapshot = { entries, token, key, course };
-  return { token, notices, course, entries: entries.map(({ field, ...e }) => ({ ...e, filled: filled(field) })) };
+  return { token, notices: notices.concat(ai?.notices || []), course, entries: entries.map(({ field, ...e }) => ({ ...e, filled: filled(field) })) };
 }
 
 async function apply(request) {
@@ -118,6 +121,12 @@ async function apply(request) {
 }
 
 export function installFrame(changed) {
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && (changes.aiProvider || Object.keys(changes).some(k => k.startsWith('ai:')))) {
+      lastAI = null;
+      notify();
+    }
+  });
   browser.runtime.onMessage.addListener(m => {
     if (m?.channel !== 'syncshare-frame') return;
     if (m.op === 'scan') return scan(m);

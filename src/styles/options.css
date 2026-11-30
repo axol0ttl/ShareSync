@@ -8,3 +8,5 @@ fieldset{border:0;padding:0;margin:14px 0 0;min-width:0}legend{padding:0;margin-
 .courses label:hover,.courses label:focus-within{background:#eaf3ee}.courses input{width:15px;flex:none;accent-color:#15594f;margin:0}
 .catalog-meta{justify-content:space-between}.catalog-meta button{background:transparent;color:#15594f}.catalog-meta small{color:#48665d}
 details{margin:8px 0 12px}summary{cursor:pointer;color:#245d51}#status:not(:empty){position:sticky;bottom:0;background:#e4f3e9;padding:8px;border-radius:6px}
+
+.ai-actions{margin:12px 0 6px}#ai-forget{background:#edf4f0;color:#245d51}footer{text-align:right;color:#526961}

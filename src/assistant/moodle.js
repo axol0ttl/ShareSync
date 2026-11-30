@@ -51,7 +51,7 @@ function twinSafe(inputs, que) {
   });
 }
 const supportedTypes = new Set(['multianswer', 'gapselect', 'match', 'ddwtos', 'multichoice',
-  'truefalse', 'shortanswer', 'numerical', 'calculated', 'calculatedsimple']);
+  'multichoiceset', 'truefalse', 'shortanswer', 'numerical', 'calculated', 'calculatedsimple']);
 function typeOf(que) {
   return [...que.classList].map(name => name.replace(/rudn$/, '')).find(name => supportedTypes.has(name)) || "";
 }
@@ -66,7 +66,7 @@ function selectGap(el) {
 // вариантов, как выпадающий список; на странице — нажатие на нужный переключатель.
 function radioGap(fs) {
   const radios = [...fs.querySelectorAll('input[type="radio"]')].filter((r) => /sub\d+_answer$/.test(r.name));
-  if (radios.length < 2) return null;
+  if (radios.length < 2 || radios.some(r => r.name !== radios[0].name)) return null;
   const choices = radios.map((r) => labelOf(r, fs).replace(/^[a-zа-я]\.\s*/i, "").replace(/\s+/g, " ").trim().slice(0, 300));
   if (choices.some((x) => !x)) return null;
   return { el: fs, kind: "select", radio: true, radios, opts: radios.map((r, i) => ({ value: String(i), text: choices[i] })), choices };
@@ -74,8 +74,8 @@ function radioGap(fs) {
 // Текст с {{sub}} на месте каждой ячейки — так же записаны такие вопросы в базе
 function textWithGaps(root, gapEls) {
   const c = root.cloneNode(true);
-  const all = [...root.querySelectorAll("input, select, fieldset")];
-  const call = [...c.querySelectorAll("input, select, fieldset")];
+  const all = [...root.querySelectorAll("input, select, fieldset, div.answer, table.answer")];
+  const call = [...c.querySelectorAll("input, select, fieldset, div.answer, table.answer")];
   gapEls.forEach((g) => { const k = all.indexOf(g); if (k >= 0 && call[k]) call[k].replaceWith(document.createTextNode("{{sub}}")); });
   c.querySelectorAll(".accesshide, .sr-only, script, style, .feedbackspan, .validationerror, .im-feedback, .questiontestslink").forEach((x) => x.remove());
   // Ячейки и абзацы — с новой строки, как в тексте страницы (иначе «1110{{sub}}» слипается)
@@ -86,11 +86,15 @@ function parseGapped(que, type) {
   if (type === "multianswer") {
     const f = que.querySelector(".formulation");
     if (!f) return null;
-    const els = [...f.querySelectorAll('input[type="text"], select, fieldset')].filter((el) => (el.tagName === "FIELDSET"
-      ? !!el.querySelector('input[type="radio"]') && [...el.querySelectorAll('input[type="radio"]')].every((r) => /sub\d+_answer$/.test(r.name))
-      : /sub\d+_answer$/.test(el.name)));
-    if (!els.length) return null;
-    const gaps = els.map((el) => (el.tagName === "FIELDSET" ? radioGap(el) : el.tagName === "SELECT" ? selectGap(el) : { el, kind: "text" }));
+    const controls = [...f.querySelectorAll('input[type="text"], input[type="radio"], select')]
+      .filter(el => /sub\d+_answer$/.test(el.name));
+    const els = [...new Set(controls.map(el => el.type === 'radio' ? el.closest('.answer, fieldset') : el))];
+    if (!els.length || els.includes(null)) return null;
+    const gaps = els.map(el => {
+      if (el.tagName === 'SELECT') return selectGap(el);
+      if (el.tagName === 'INPUT') return { el, kind: 'text' };
+      return radioGap(el);
+    });
     if (gaps.some((g) => !g)) return null;
     return { kind: "cloze", q: textWithGaps(f, els), gaps };
   }
@@ -166,8 +170,8 @@ function parse(root = document) {
     const boxes = [...block.querySelectorAll('input[type="checkbox"]')].filter((i) => !/flag/.test(i.name));
     const texts = [...block.querySelectorAll('input[type="text"]')];
     let kind = null, inputs = [];
-    if ((type === "multichoice" || type === "truefalse" || !type) && radios.length >= 2) { kind = "radio"; inputs = radios; }
-    else if ((type === "multichoice" || !type) && boxes.length >= 2) { kind = "checkbox"; inputs = boxes; }
+    if ((type === "multichoice" || type === "multichoiceset" || type === "truefalse" || !type) && radios.length >= 2) { kind = "radio"; inputs = radios; }
+    else if ((type === "multichoice" || type === "multichoiceset" || !type) && boxes.length >= 2) { kind = "checkbox"; inputs = boxes; }
     else if ((type === "shortanswer" || type === "numerical" || type === "calculated" || type === "calculatedsimple") && texts.length === 1) { kind = "text"; inputs = texts; }
     if (!kind) return;
 

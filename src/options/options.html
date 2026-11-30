@@ -11,6 +11,17 @@
     <header><img src="icons/icon@32.png" width="28" height="28" alt=""><strong>SyncShare</strong></header>
     <h1>Источники ответов</h1>
     <section>
+      <h2>Искусственный интеллект</h2>
+      <p>Кнопка «Спросить ИИ» отправляет выбранному провайдеру текст задания и варианты ответов. Запросы оплачиваются по вашему тарифу API.</p>
+      <form id="ai">
+        <label for="ai-provider">Провайдер</label><select id="ai-provider" name="provider"></select>
+        <label for="ai-key">API-ключ</label><input type="password" id="ai-key" name="token" autocomplete="off">
+        <label for="ai-model">Модель</label><input id="ai-model" name="model" maxlength="100" spellcheck="false">
+        <div class="row ai-actions"><button>Сохранить и выбрать</button><button type="button" id="ai-forget" hidden>Удалить ключ</button></div>
+      </form>
+      <p id="ai-status" role="status"></p>
+    </section>
+    <section>
       <h2>SkipEdu</h2>
       <p id="connection">Проверяем подключение…</p>
       <form id="login"><label for="key">Ключ SkipEdu</label><div class="row"><input id="key" type="password" required autocomplete="off"><button>Подключить</button></div></form>
@@ -37,6 +48,7 @@
       <select id="preference"><option value="">Спросить при совпадении</option><option>PolyVSP</option><option>SkipEdu</option></select>
     </section>
     <p role="status" id="status"></p>
+    <footer><small id="version"></small></footer>
   </main>
   <script src="src/options.js"></script>
 </body>

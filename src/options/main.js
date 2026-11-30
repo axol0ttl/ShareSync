@@ -1,3 +1,4 @@
+import { setupAI } from './ai';
 import { browser, send } from '../assistant/api';
 import { courseKey } from '../assistant/openedu';
 
@@ -11,6 +12,8 @@ function connection(connected) {
   el('disconnect').hidden = !connected;
 }
 async function init() {
+  el('version').textContent = 'SyncShare ' + browser.runtime.getManifest().version;
+  await setupAI();
   const s = await browser.storage.local.get(['preference', 'skipKey']);
   el('preference').value = s.preference || '';
   connection(!!s.skipKey);

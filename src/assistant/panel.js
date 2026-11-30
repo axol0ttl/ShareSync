@@ -62,7 +62,9 @@ export function panel() {
   const fill = button('Заполнить пропуски', () => fillPage(), 'primary');
   const reload = button('Обновить', () => refresh(true), 'link');
   const settings = button('Настройки', () => send('settings', { course: currentCourse() }).catch(fail), 'link');
-  foot.append(fill, reload, settings);
+  const ai = button('Спросить ИИ', () => refresh(false, true), 'ai');
+  const version = element('small', 'SyncShare ' + browser.runtime.getManifest().version, 'version');
+  foot.append(fill, ai, reload, settings, version);
   panel.append(head, status, prompt, list, notices, foot);
 
   let reports = [], preference, ready = false, busy = false, pending = false, forceNext = false;
@@ -113,16 +115,17 @@ export function panel() {
       : 'На этой странице пока нет поддерживаемых полей.';
     fill.disabled = busy || !found.some(r => !r.filled && (preferred(r, preference) >= 0 || hasBoth(r)));
     reload.disabled = busy;
+    ai.disabled = busy || !rows.some(r => !r.filled);
   }
-  async function refresh(force = false) {
+  async function refresh(force = false, askAI = false) {
     if (!ready) return;
     if (busy) { pending = true; forceNext ||= force; return; }
     busy = true;
-    fill.disabled = reload.disabled = true;
-    status.textContent = 'Ищем ответы…';
+    ai.disabled = fill.disabled = reload.disabled = true;
+    status.textContent = askAI ? 'ИИ решает задания…' : 'Ищем ответы…';
     let error;
     try {
-      reports = await send('scan', { course: courseKey(location.href), refresh: force });
+      reports = await send('scan', { course: courseKey(location.href), refresh: force, ai: askAI });
     } catch (e) { reports = []; error = e; }
     finally { busy = false; }
     draw();
@@ -136,7 +139,7 @@ export function panel() {
   async function apply(work, onlyEmpty) {
     if (busy) return;
     busy = true;
-    fill.disabled = reload.disabled = true;
+    ai.disabled = fill.disabled = reload.disabled = true;
     let count = 0, stale = false;
     let error;
     try {
