@@ -58,6 +58,10 @@ export function panel() {
   const prompt = element('div', '', 'prompt');
   const list = element('div', '', 'list');
   const notices = element('div', '', 'notes');
+  const diagnostics = element('details', '', 'diagnostics');
+  const log = element('pre');
+  diagnostics.append(element('summary', 'Подробности ошибки ИИ'), log);
+  diagnostics.hidden = true;
   const foot = element('footer');
   const fill = button('Заполнить пропуски', () => fillPage(), 'primary');
   const reload = button('Обновить', () => refresh(true), 'link');
@@ -65,7 +69,7 @@ export function panel() {
   const ai = button('Спросить ИИ', () => refresh(false, true), 'ai');
   const version = element('small', 'SyncShare ' + browser.runtime.getManifest().version, 'version');
   foot.append(fill, ai, reload, settings, version);
-  panel.append(head, status, prompt, list, notices, foot);
+  panel.append(head, status, prompt, list, notices, diagnostics, foot);
 
   let reports = [], preference, ready = false, busy = false, pending = false, forceNext = false;
   let asked = false, fillAfterChoice = false;
@@ -110,6 +114,8 @@ export function panel() {
       }
       list.append(detail);
     }
+    log.textContent = reports.flatMap(r => r.diagnostics || []).join('\n\n');
+    diagnostics.hidden = !log.textContent;
     notices.replaceChildren(...[...new Set(reports.flatMap(r => r.notices))].map(n => element('p', n)));
     status.textContent = rows.length ? 'Найдены ответы для ' + found.length + ' из ' + rows.length + ' полей.'
       : 'На этой странице пока нет поддерживаемых полей.';

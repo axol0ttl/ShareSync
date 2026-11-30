@@ -101,7 +101,7 @@ async function scan(request) {
   }));
   const token = documentId + '-' + ++sequence;
   snapshot = { entries, token, key, course };
-  return { token, notices: notices.concat(ai?.notices || []), course, entries: entries.map(({ field, ...e }) => ({ ...e, filled: filled(field) })) };
+  return { token, diagnostics: ai?.diagnostics || [], notices: notices.concat(ai?.notices || []), course, entries: entries.map(({ field, ...e }) => ({ ...e, filled: filled(field) })) };
 }
 
 async function apply(request) {

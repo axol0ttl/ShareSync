@@ -10,7 +10,7 @@ async function until(condition) {
   assert.ok(condition(), 'Timed out waiting for the panel');
 }
 
-function extension(storage, network) {
+function extension(storage, network, permissions) {
   const pages = new Map();
   const changes = [];
   function context(name, url, html, id) {
@@ -33,6 +33,7 @@ function extension(storage, network) {
       return Promise.resolve();
     };
     w.browser = Object.assign(new w.Object(), {
+      permissions,
       runtime: {
         getURL: path => 'chrome-extension://test/' + path, getManifest: () => ({ name:'SyncShare',version:'1.0' }),
         onMessage:{ addListener: f => listeners.push(f) }, sendMessage: msg => background.deliver(msg, sender)
@@ -85,8 +86,8 @@ test('OpenEdu asks once, remembers both sources, fills blanks and allows an expl
     assert.equal(storage.preference,'PolyVSP');
     assert.equal(p.w.document.querySelector('#mine').value,'Madrid');
     await until(() => !$('.link').disabled);
-    $('details').open = true;
-    [...p.root.querySelectorAll('details:first-child .option')].find(b => b.textContent.includes('Lyon')).click();
+    $('.list details').open = true;
+    [...p.root.querySelectorAll('.list details:first-child .option')].find(b => b.textContent.includes('Lyon')).click();
     await until(() => p.w.document.querySelector('#answer').value === 'Lyon');
     assert.equal(storage.preference,'PolyVSP');
     const next = page('https://courses.openedu.ru/courses/course-v1:A+B+C/next',html);
@@ -129,7 +130,7 @@ test('Moodle fills ddwtos by group and actual choice value, preserves occupied g
   p.w.document.addEventListener('submit', () => submits++);
   p.w.document.addEventListener('change', () => changes++);
   try {
-    await until(() => p.root.querySelectorAll('details').length === 4);
+    await until(() => p.root.querySelectorAll('.list details').length === 4);
     p.root.querySelector('.primary').click();
     await until(() => p.w.document.querySelector('.placeinput.place3').value === '7');
     assert.deepEqual([...p.w.document.querySelectorAll('input')].map(i => i.value),['5','2','7','0']);
@@ -148,7 +149,7 @@ test('one top panel fills an OpenEdu subframe when SkipEdu is unavailable and re
     '<label><input type="radio" name="o">Atlantic</label><label><input type="radio" name="o">Pacific</label></div>';
   const f = page('https://courses.openedu.ru/xblock/quiz',html,7);
   try {
-    await until(() => p.root.querySelector('details'));
+    await until(() => p.root.querySelector('.list details'));
     assert.equal(f.root,undefined);
     assert.match(p.root.querySelector('.notes').textContent,/offline/);
     const old = f.w.document.querySelector('input');
@@ -222,7 +223,7 @@ test('SyncShare looks up unflagged questions by identity and distinguishes serve
     offline = false;
     p.root.querySelector('footer .link').click();
     await until(() => p.root.querySelector('.notes').textContent.includes('Требуется подписка'));
-    assert.equal(p.root.querySelectorAll('details').length,1);
+    assert.equal(p.root.querySelectorAll('.list details').length,1);
   } finally { p.w.close(); }
 });
 
@@ -269,7 +270,7 @@ test('dl-hum compound question uses course metadata and maps source answers to t
   });
   const p = page('https://dl-hum.spbstu.ru/mod/quiz/attempt.php?attempt=81', html);
   try {
-    await until(() => p.root.querySelectorAll('details').length === 2);
+    await until(() => p.root.querySelectorAll('.list details').length === 2);
     p.root.querySelector('.primary').click();
     await until(() => p.w.document.querySelector('select').value === '2');
     assert.equal(p.w.document.querySelector('input').value,'First');
@@ -277,7 +278,10 @@ test('dl-hum compound question uses course metadata and maps source answers to t
 });
 
 const aiResponses = {
-  Gemini: { host:'generativelanguage.googleapis.com', key:'x-goog-api-key', format: t => ({candidates:[{content:{parts:[{text:t}]}}]}) },
+  Gemini: { host:'generativelanguage.googleapis.com', key:'x-goog-api-key', format: t => [
+    {candidates:[{content:{parts:[{thought:true,text:'internal'},{text:t.slice(0,6)}]}}]},
+    {candidates:[{content:{parts:[{text:t.slice(6)}]},finishReason:'STOP'}]}
+  ] },
   OpenAI: { host:'api.openai.com', key:'Authorization', format: t => ({output:[{type:'message',content:[{type:'output_text',text:t}]}]}) },
   Claude: { host:'api.anthropic.com', key:'x-api-key', format: t => ({content:[{type:'text',text:t}]}) },
   DeepSeek: { host:'api.deepseek.com', key:'Authorization', format: t => ({choices:[{message:{content:t}}]}) }
@@ -321,7 +325,7 @@ for (const [name, api] of Object.entries(aiResponses)) {
       assert.equal(calls,0);
       assert.equal(p.root.querySelector('.version').textContent,'SyncShare 1.0');
       p.root.querySelector('.ai').click();
-      await until(() => p.root.querySelectorAll('details').length === 6);
+      await until(() => p.root.querySelectorAll('.list details').length === 6);
       assert.deepEqual([...p.root.querySelectorAll('summary b')].map(el=>el.textContent),indices.map(i=>words[i]));
       assert.deepEqual([...d.querySelectorAll('input')].map(el=>el.value),Array(6).fill('0'));
       p.root.querySelector('.primary').click();
@@ -342,11 +346,67 @@ test('OpenEdu explicit AI click reports a provider error without leaking a key o
   });
   const p = page('https://courses.openedu.ru/problem',textField('a','What is the capital of France?'));
   try {
-    await until(()=>p.root.querySelector('details'));
+    await until(()=>p.root.querySelector('.list details'));
     p.root.querySelector('.ai').click();
     await until(()=>p.root.querySelector('.notes').textContent.includes('401'));
     assert.equal(calls,1);
     assert.doesNotMatch(p.root.textContent,/test-secret/);
     assert.equal(p.root.querySelector('summary b').textContent,'Paris');
   } finally {p.w.close();}
+});
+
+test('Gemini network diagnostics distinguish withheld access, failed transport and Google errors; retry clears the log', async () => {
+  const key = 'my-sensitive-key';
+  let granted = false, calls = 0;
+  const page = extension({aiProvider:'Gemini','ai:Gemini':{key,model:'models/gemini-demo'}}, (url, req) => {
+    calls++;
+    assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/models/gemini-demo:streamGenerateContent');
+    assert.equal(req.headers['x-goog-api-key'],key);
+    if (calls === 1) throw new TypeError('Failed to fetch');
+    if (calls === 2) return {ok:false,status:400,json:async()=>[{error:{
+      code:400,status:'INVALID_ARGUMENT',message:'secret prompt and ' + key,details:[{reason:'API_KEY_INVALID'}]
+    }}]};
+    return ok(aiResponses.Gemini.format('{"answers":["Paris"]}'));
+  }, {contains:async()=>granted});
+  const p = page('https://courses.openedu.ru/problem',textField('a','The secret question'));
+  const $ = s => p.root.querySelector(s);
+  try {
+    await until(()=>$('.status').textContent.includes('0 из 1'));
+    $('.ai').click();
+    await until(()=>$('.diagnostics pre').textContent.includes('отсутствует'));
+    assert.equal(calls,0);
+    granted=true;
+    $('.ai').click();
+    await until(()=>$('.diagnostics pre').textContent.includes('TypeError'));
+    assert.match($('.notes').textContent,/не получил HTTP/);
+    assert.doesNotMatch($('.diagnostics pre').textContent,/HTTP:|The secret question|my-sensitive-key/);
+    $('.ai').click();
+    await until(()=>$('.diagnostics pre').textContent.includes('API_KEY_INVALID'));
+    assert.match($('.diagnostics pre').textContent,/HTTP: 400/);
+    assert.doesNotMatch($('.diagnostics pre').textContent,/secret prompt|my-sensitive-key/);
+    $('.ai').click();
+    await until(()=>$('.list summary b')?.textContent === 'Paris');
+    assert.equal($('.diagnostics').hidden,true);
+    assert.equal(calls,3);
+  } finally {p.w.close();}
+});
+
+test('Gemini check uses the saved model in a metadata GET and is restricted to extension settings', async () => {
+  let calls = 0;
+  const page = extension({'ai:Gemini':{key:'my-key',model:'models/gemini-demo'}, aiProvider:'Claude'}, (url, req) => {
+    calls++;
+    assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/models/gemini-demo');
+    assert.equal(req.method,'GET');
+    assert.equal(req.headers['x-goog-api-key'],'my-key');
+    assert.equal(req.body,undefined);
+    return ok({name:'models/gemini-demo',supportedGenerationMethods:['generateContent']});
+  });
+  const options = page('chrome-extension://test/options.html?course=A','');
+  const course = page('https://school.test/mod/quiz/attempt.php','',1);
+  const check = {channel:'syncshare',op:'check-gemini'};
+  try {
+    assert.match((await course.w.browser.runtime.sendMessage(check)).error,/настройки/);
+    assert.match((await options.w.browser.runtime.sendMessage(check)).value.notice,/модель gemini-demo доступна/);
+    assert.equal(calls,1);
+  } finally {course.w.close(); options.w.close();}
 });

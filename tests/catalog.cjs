@@ -11,13 +11,20 @@ test('selecting subjects preserves legacy URLs and binds them to the current Ope
   const storage = { 'poly:A+B+C': ['https://polyvsp.ru/legacy/'], 'poly:*': ['https://polyvsp.ru/default/'] };
   const byId = id => w.document.getElementById(id);
   const tick = () => new Promise(resolve => setImmediate(resolve));
-  let offline = false;
+  let offline = false, grants = 0;
   w.fetch = async () => {
     if (offline) throw new Error('offline');
     return { ok: true, text: async () => '<h2><a href="/eco/">Экология</a></h2><h2><a href="/math/">Математика</a></h2><h2><a href="https://example.org/private/">Посторонняя ссылка</a></h2>' };
   };
   w.browser = Object.assign(new w.Object(), {
-    runtime: { getManifest: () => ({ version:'1.1.0' }) },
+    runtime: { getManifest: () => ({ version:'1.1.1' }), sendMessage: async m => {
+      assert.equal(m.op, 'check-gemini');
+      return {value:{notice:'Gemini · Ключ принят',diagnostic:''}};
+    } },
+    permissions: { contains: async () => false, request: async ({origins}) => {
+      assert.deepEqual(Array.from(origins),['https://generativelanguage.googleapis.com/*']);
+      grants++; return true;
+    } },
     tabs: { query: async () => [] },
     storage: { local: {
       get: async keys => Object.fromEntries([].concat(keys).map(k => [k, storage[k]])),
@@ -28,12 +35,17 @@ test('selecting subjects preserves legacy URLs and binds them to the current Ope
   try {
     w.eval(fs.readFileSync('dist/src/options.js','utf8'));
     await tick();
-    assert.equal(byId('version').textContent, 'SyncShare 1.1.0');
+    assert.equal(byId('version').textContent, 'SyncShare 1.1.1');
     byId('ai-key').value = 'demo-google';
     byId('ai').dispatchEvent(new w.Event('submit', {cancelable:true}));
     await tick();
     assert.equal(storage.aiProvider,'Gemini');
     assert.equal(byId('ai-key').value,'');
+    assert.equal(byId('gemini-check').hidden,false);
+    byId('gemini-check').click();
+    await tick();
+    assert.equal(grants,1);
+    assert.match(byId('ai-status').textContent,/Ключ принят/);
     byId('ai-provider').value = 'Claude';
     byId('ai-provider').dispatchEvent(new w.Event('change'));
     await tick();

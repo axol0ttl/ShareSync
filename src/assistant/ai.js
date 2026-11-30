@@ -14,12 +14,18 @@ function describe(field) {
 export async function solveGroups(groups) {
   const answers = groups.map(g => g.fields.map(() => []));
   const notices = new Set();
+  const diagnostics = [];
   for (const [i, group] of groups.entries()) {
     const fields = group.fields.map(describe);
     if (fields.every(f => f.occupied)) continue;
     try {
       const result = await send('ai', { question: { text: group.q, context: group.wire.full, fields } });
-      if (result.notice) { notices.add(result.notice); continue; }
+      if (result.notice) {
+        notices.add(result.notice);
+        if (result.diagnostic) diagnostics.push('Задание ' + (i + 1) + '\n' + result.diagnostic);
+        if (result.fatal) break;
+        continue;
+      }
       const used = new Set();
       const card = (f, index) => f.group + '/' + f.options[index].value;
       for (const [j, f] of group.fields.entries()) {
@@ -46,5 +52,5 @@ export async function solveGroups(groups) {
   }
   if (!notices.size && !answers.some(group => group.some(list => list.length)))
     notices.add('ИИ не предложил подходящих ответов для пустых полей.');
-  return { answers, notices: [...notices] };
+  return { answers, notices: [...notices], diagnostics };
 }

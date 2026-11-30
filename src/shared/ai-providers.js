@@ -4,3 +4,5 @@ export const providers = {
   Claude: 'claude-haiku-5-5',
   DeepSeek: 'deepseek-flash'
 };
+
+export const geminiOrigin = 'https://generativelanguage.googleapis.com';

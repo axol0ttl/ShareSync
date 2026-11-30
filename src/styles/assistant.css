@@ -21,3 +21,5 @@ summary b,summary small{display:block;margin-left:15px;overflow-wrap:anywhere}.o
 footer{border-top:1px solid #dce6e1;padding-top:12px;margin-top:8px;flex-wrap:wrap}.primary{margin-right:auto}
 
 .ai{background:#e8f1ed;color:#15594f}.version{width:100%;font-size:11px;color:#526961;text-align:right}
+
+.diagnostics pre{max-height:22vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 monospace;user-select:text}

@@ -19,6 +19,8 @@
         <label for="ai-model">Модель</label><input id="ai-model" name="model" maxlength="100" spellcheck="false">
         <div class="row ai-actions"><button>Сохранить и выбрать</button><button type="button" id="ai-forget" hidden>Удалить ключ</button></div>
       </form>
+      <button type="button" id="gemini-check" hidden>Проверить Gemini</button>
+      <details id="ai-diagnostics" hidden><summary>Подробности ошибки ИИ</summary><pre></pre></details>
       <p id="ai-status" role="status"></p>
     </section>
     <section>

@@ -1,4 +1,4 @@
-import { askAI } from './ai';
+import { askAI, checkGemini } from './ai';
 import { browser, polyUrl } from '../assistant/api';
 
 const api = 'https://api.skipedu.xyz';
@@ -19,6 +19,10 @@ async function skipPost(path, key, device, payload) {
 
 async function handle(m, sender) {
   const tab = sender.tab?.id;
+  if (m.op === 'check-gemini') {
+    if (sender.url?.split('?')[0] !== optionsUrl) throw new Error('Откройте настройки SyncShare.');
+    return checkGemini();
+  }
   if (m.op === 'login') {
     if (sender.url?.split('?')[0] !== optionsUrl) throw new Error('Откройте настройки SyncShare.');
     const { device = crypto.randomUUID() } = await browser.storage.local.get('device');
