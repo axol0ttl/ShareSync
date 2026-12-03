@@ -8,9 +8,11 @@ module.exports = ({ isChrome, PACKAGE }) => {
         manifest_version: 3, name: 'SyncShare', version: PACKAGE.version,
         description: '__MSG_extensionDescription__', default_locale: 'en',
         icons,
-        permissions: ['storage', 'webNavigation'],
+        permissions: ['storage', 'webNavigation', 'alarms'],
         host_permissions: ['https://api.openai.com/*', 'https://api.anthropic.com/*', 'https://api.deepseek.com/*',
-            'https://generativelanguage.googleapis.com/*', 'https://syncshare.ru/*', 'https://polyvsp.ru/*', 'https://api.skipedu.xyz/*', 'https://*.openedu.ru/*'],
+            'https://generativelanguage.googleapis.com/*', 'https://syncshare.ru/*', 'https://polyvsp.ru/*', 'https://api.skipedu.xyz/*',
+            'https://*.openedu.ru/*', 'https://api.github.com/*',
+            ...(isChrome ? ['https://github.com/*', 'https://release-assets.githubusercontent.com/*'] : [])],
         action: { default_icon: icons, default_title: 'SyncShare', default_popup: 'options.html' },
         options_ui: { page: 'options.html', open_in_tab: true },
         content_scripts: [

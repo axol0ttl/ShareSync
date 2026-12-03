@@ -2,6 +2,7 @@ import { browser, send } from './api';
 import { courseKey } from './openedu';
 import markUrl from '../icons/icon@48.png';
 import css from '../styles/assistant.css';
+import { languageKey, normalizeLanguage, translator } from '../shared/i18n';
 
 function element(tag, text, cls) {
   const el = document.createElement(tag);
@@ -30,7 +31,6 @@ export function panel() {
   root.append(element('style', css));
   document.body.append(host);
   const panel = element('section');
-  panel.setAttribute('aria-label', 'Подсказки SyncShare');
   panel.hidden = true;
   const launcher = button('SyncShare', () => {
     toggle(panel.hidden);
@@ -49,9 +49,9 @@ export function panel() {
 
   const head = element('header');
   const title = element('div');
-  title.append(element('small', openEdu ? 'OpenEdu' : 'Moodle'), element('h2', 'Ответы'));
+  const heading = element('h2');
+  title.append(element('small', openEdu ? 'OpenEdu' : 'Moodle'), heading);
   const close = button('×', () => { toggle(false); launcher.focus(); }, 'icon');
-  close.setAttribute('aria-label', 'Свернуть панель');
   head.append(title, close);
   const status = element('p', '', 'status');
   status.setAttribute('role','status');
@@ -59,24 +59,39 @@ export function panel() {
   const list = element('div', '', 'list');
   const notices = element('div', '', 'notes');
   const diagnostics = element('details', '', 'diagnostics');
+  const diagnosticHeading = element('summary');
   const log = element('pre');
-  diagnostics.append(element('summary', 'Подробности ошибки ИИ'), log);
+  diagnostics.append(diagnosticHeading, log);
   diagnostics.hidden = true;
   const foot = element('footer');
-  const fill = button('Заполнить пропуски', () => fillPage(), 'primary');
-  const reload = button('Обновить', () => refresh(true), 'link');
-  const settings = button('Настройки', () => send('settings', { course: currentCourse() }).catch(fail), 'link');
-  const ai = button('Спросить ИИ', () => refresh(false, true), 'ai');
+  const fill = button('', () => fillPage(), 'primary');
+  const reload = button('', () => refresh(true), 'link');
+  const settings = button('', () => send('settings', { course: currentCourse() }).catch(fail), 'link');
+  const ai = button('', () => refresh(false, true), 'ai');
   const version = element('small', 'SyncShare ' + browser.runtime.getManifest().version, 'version');
   foot.append(fill, ai, reload, settings, version);
   panel.append(head, status, prompt, list, notices, diagnostics, foot);
 
   let reports = [], preference, ready = false, busy = false, pending = false, forceNext = false;
   let asked = false, fillAfterChoice = false;
+  let language, t = translator();
+  function localize(value) {
+    language = normalizeLanguage(value);
+    t = translator(language);
+    host.lang = language;
+    panel.setAttribute('aria-label', t('panelLabel'));
+    close.setAttribute('aria-label', t('collapsePanel'));
+    heading.textContent = t('answers');
+    diagnosticHeading.textContent = t('aiErrorDetails');
+    fill.textContent = t('fillBlanks');
+    reload.textContent = t('refresh');
+    settings.textContent = t('settings');
+    ai.textContent = t('askAi');
+  }
   const currentCourse = () => courseKey(location.href) || reports.find(r => r.course)?.course || '';
   const entries = () => reports.flatMap(r => r.entries.map((e, index) => ({ ...e, index, report: r })));
   const conflict = () => !preference && entries().some(hasBoth);
-  const fail = e => { status.textContent = e.message || 'Не удалось получить ответы.'; };
+  const fail = e => { status.textContent = e.message || t('answersUnavailable'); };
   function draw() {
     const rows = entries();
     const found = rows.filter(r => r.answers.length);
@@ -86,8 +101,7 @@ export function panel() {
     prompt.hidden = !conflict();
     if (!prompt.hidden) {
       if (!asked) { toggle(true); asked = true; }
-      prompt.append(element('strong', 'Какую базу предпочитаете?'),
-        element('p', 'Обе базы нашли ответ. Запомним ваш выбор для следующих заданий.'));
+      prompt.append(element('strong', t('chooseSource')), element('p', t('sourceChoiceExplanation')));
       for (const source of ['PolyVSP', 'SkipEdu']) prompt.append(button(source, async () => {
         await browser.storage.local.set({ preference: source });
         preference = source;
@@ -104,12 +118,15 @@ export function panel() {
       const summary = element('summary');
       const caption = row.title.replaceAll('{{sub}}', '___');
       summary.append(element('span', row.caption ? row.caption + ' · ' + caption : caption, 'question'),
-        element('b', row.answers[first].label), element('small', row.answers[first].source + (row.filled ? ' · заполнено' : '')));
+        element('b', row.answers[first].label), element('small', row.answers[first].source + (row.filled ? ' · ' + t('filled') : '')));
       detail.append(summary);
       for (const [i, a] of row.answers.entries()) {
         const pick = button('', () => apply([{ row, answer: i }], false), 'option');
         pick.disabled = !!a.displayOnly;
-        pick.append(element('small', a.source + (a.percent != null ? ' · ' + a.percent + '%' : '') + (a.displayOnly ? ' · для справки' : a.manual ? ' · проверьте' : '')), element('span', a.label));
+        const label = [a.source];
+        if (a.percent != null) label.push(a.percent + '%');
+        if (a.displayOnly || a.manual) label.push(t(a.displayOnly ? 'referenceOnly' : 'verifyAnswer'));
+        pick.append(element('small', label.join(' · ')), element('span', a.label));
         detail.append(pick);
       }
       list.append(detail);
@@ -117,8 +134,7 @@ export function panel() {
     log.textContent = reports.flatMap(r => r.diagnostics || []).join('\n\n');
     diagnostics.hidden = !log.textContent;
     notices.replaceChildren(...[...new Set(reports.flatMap(r => r.notices))].map(n => element('p', n)));
-    status.textContent = rows.length ? 'Найдены ответы для ' + found.length + ' из ' + rows.length + ' полей.'
-      : 'На этой странице пока нет поддерживаемых полей.';
+    status.textContent = rows.length ? t('answerCount', found.length, rows.length) : t('noSupportedFields');
     fill.disabled = busy || !found.some(r => !r.filled && (preferred(r, preference) >= 0 || hasBoth(r)));
     reload.disabled = busy;
     ai.disabled = busy || !rows.some(r => !r.filled);
@@ -126,16 +142,19 @@ export function panel() {
   async function refresh(force = false, askAI = false) {
     if (!ready) return;
     if (busy) { pending = true; forceNext ||= force; return; }
+    const requestedLanguage = language;
     busy = true;
     ai.disabled = fill.disabled = reload.disabled = true;
-    status.textContent = askAI ? 'ИИ решает задания…' : 'Ищем ответы…';
+    status.textContent = t(askAI ? 'solvingWithAi' : 'lookingForAnswers');
     let error;
     try {
       reports = await send('scan', { course: courseKey(location.href), refresh: force, ai: askAI });
     } catch (e) { reports = []; error = e; }
     finally { busy = false; }
-    draw();
-    if (error) fail(error);
+    if (requestedLanguage === language) {
+      draw();
+      if (error) fail(error);
+    }
     if (pending) {
       const force = forceNext;
       pending = forceNext = false;
@@ -161,7 +180,7 @@ export function panel() {
     finally { busy = false; }
     await refresh();
     if (error) fail(error);
-    else status.textContent = 'Заполнено полей: ' + count + '.' + (stale ? ' Страница изменилась, подсказки обновлены.' : '');
+    else status.textContent = t('filledCount', count) + (stale ? ' ' + t('staleAnswers') : '');
   }
   function fillPage() {
     if (conflict()) { fillAfterChoice = true; toggle(true); prompt.querySelector('button')?.focus(); return; }
@@ -170,10 +189,17 @@ export function panel() {
   }
   browser.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
+    if (changes[languageKey]) localize(changes[languageKey].newValue);
     if (changes.preference) { preference = changes.preference.newValue; asked = false; draw(); }
-    if (changes.skipKey || Object.keys(changes).some(k => k.startsWith('poly:'))) refresh(true);
+    const sourcesChanged = changes.skipKey || Object.keys(changes).some(k => k.startsWith('poly:'));
+    if (changes[languageKey] || sourcesChanged) refresh(!!sourcesChanged);
   });
   root.addEventListener('keydown', e => { if (e.key === 'Escape') { toggle(false); launcher.focus(); } });
-  browser.storage.local.get('preference').then(s => { preference = s.preference; ready = true; refresh(); });
+  browser.storage.local.get(['preference', languageKey]).then(s => {
+    if (!language) localize(s[languageKey]);
+    preference = s.preference;
+    ready = true;
+    refresh();
+  });
   return () => refresh();
 }

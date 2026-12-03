@@ -1,6 +1,7 @@
 const { join } = require('path');
 const CopyPlugin = require('copy-webpack-plugin');
 const PACKAGE = require('./package.json');
+const releaseBuild = process.env.GITHUB_REPOSITORY === 'axol0ttl/syncshare' ? Number(process.env.GITHUB_RUN_NUMBER) || 0 : 0;
 
 module.exports = (env, argv) => ({
     mode: argv.mode,
@@ -17,6 +18,7 @@ module.exports = (env, argv) => ({
             { from: 'src/icons', to: 'icons' }, { from: 'src/_locales', to: '_locales' },
             { from: 'src/styles/options.css', to: 'styles/options.css' },
             { from: 'src/options/options.html', to: 'options.html' },
+            { from: 'package.json', to: 'syncshare-build.json', transform: () => JSON.stringify({ build: releaseBuild }) },
             { from: 'src/manifest.cjs', to: 'manifest.json', transform() {
                 const path = require.resolve('./src/manifest.cjs');
                 delete require.cache[path];

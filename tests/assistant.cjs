@@ -36,8 +36,10 @@ function extension(storage, network, permissions) {
       permissions,
       runtime: {
         getURL: path => 'chrome-extension://test/' + path, getManifest: () => ({ name:'SyncShare',version:'1.0' }),
+        onInstalled: { addListener() {} }, onStartup: { addListener() {} },
         onMessage:{ addListener: f => listeners.push(f) }, sendMessage: msg => background.deliver(msg, sender)
       },
+      alarms: { onAlarm: { addListener() {} } },
       tabs:{ sendMessage: (_, msg, target) => pages.get(target.frameId).deliver(msg), query: async () => [{ url }] },
       storage:{ local:{
         get: async keys => Object.fromEntries([].concat(keys).filter(k => k in storage).map(k => [k, storage[k]])),
@@ -64,6 +66,40 @@ function extension(storage, network, permissions) {
 const ok = data => Promise.resolve({ ok:true, json:async () => data });
 const textField = (id, question, value='') => '<div class="wrapper-problem-response"><label class="problem-group-label">' +
   question + '</label><input type="text" id="' + id + '" value="' + value + '"></div>';
+
+test('the panel follows the saved language and localizes Gemini service errors', async () => {
+  const storage = { aiProvider: 'Gemini', 'ai:Gemini': { key: 'demo-key', model: 'gemini-demo' } };
+  let aiRequests = 0;
+  const open = extension(storage, async url => {
+    assert.match(url, /streamGenerateContent$/);
+    aiRequests++;
+    if (aiRequests === 1) return { ok: false, status: 503, json: async () => ({ error: { code: 503, status: 'UNAVAILABLE' } }) };
+    return ok([{ candidates: [{ content: { parts: [{ text: '{"answers":["Paris"]}' }] }, finishReason: 'STOP' }] }]);
+  });
+  const page = open('https://courses.openedu.ru/courses/course-v1:A+B+C/unit', textField('answer', 'What is the capital of France?'));
+  const $ = selector => page.root.querySelector(selector);
+  try {
+    await until(() => $('.status').textContent.includes('из 1 полей'));
+    assert.equal($('h2').textContent, 'Ответы');
+    await page.w.browser.storage.local.set({ language: 'en' });
+    await until(() => $('.status').textContent === 'Fields with answers: 0 of 1.');
+    assert.equal($('h2').textContent, 'Answers');
+    assert.match($('.notes').textContent, /Select PolyVSP pages/);
+    assert.equal($('.ai').textContent, 'Ask AI');
+    $('.ai').click();
+    await until(() => $('.diagnostics pre').textContent.includes('API status: UNAVAILABLE'));
+    assert.match($('.notes').textContent, /HTTP 503 · service temporarily unavailable/);
+    assert.match($('.diagnostics pre').textContent, /Question 1/);
+    $('.ai').click();
+    await until(() => $('.list b')?.textContent === 'Paris');
+
+    await page.w.browser.storage.local.set({ language: 'ru' });
+    await until(() => $('.status').textContent.includes('из 1 полей'));
+    assert.equal($('.ai').textContent, 'Спросить ИИ');
+    assert.equal($('.list b')?.textContent, 'Paris');
+    assert.equal(aiRequests, 2);
+  } finally { page.w.close(); }
+});
 
 test('OpenEdu asks once, remembers both sources, fills blanks and allows an explicit alternative', async () => {
   const storage = { skipKey:'key', device:'device', 'poly:A+B+C':['https://polyvsp.ru/course/'] };

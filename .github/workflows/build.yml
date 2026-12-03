@@ -28,12 +28,17 @@ jobs:
       - name: Package Firefox extension
         working-directory: dist
         run: zip -qr "$RUNNER_TEMP/syncshare-firefox.xpi" .
+      - name: Prepare release notes
+        run: |
+          git log -1 --format=%b > "$RUNNER_TEMP/syncshare-release-notes.md"
+          printf '\nСборка из ветки `%s`, коммит `%s`.\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" >> "$RUNNER_TEMP/syncshare-release-notes.md"
       - uses: actions/upload-artifact@v4
         with:
           name: extensions
           path: |
             ${{ runner.temp }}/syncshare-chrome.zip
             ${{ runner.temp }}/syncshare-firefox.xpi
+            ${{ runner.temp }}/syncshare-release-notes.md
           if-no-files-found: error
           retention-days: 5
 
@@ -69,5 +74,5 @@ jobs:
           else
             gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" \
               --title "SyncShare · Build $GITHUB_RUN_NUMBER" \
-              --notes "Сборка из ветки \`$GITHUB_REF_NAME\`, коммит \`$GITHUB_SHA\`." "${flags[@]}"
+              --notes-file packages/syncshare-release-notes.md "${flags[@]}"
           fi

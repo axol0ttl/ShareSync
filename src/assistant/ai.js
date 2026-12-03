@@ -11,7 +11,7 @@ function describe(field) {
   return data;
 }
 
-export async function solveGroups(groups) {
+export async function solveGroups(groups, t) {
   const answers = groups.map(g => g.fields.map(() => []));
   const notices = new Set();
   const diagnostics = [];
@@ -22,7 +22,7 @@ export async function solveGroups(groups) {
       const result = await send('ai', { question: { text: group.q, context: group.wire.full, fields } });
       if (result.notice) {
         notices.add(result.notice);
-        if (result.diagnostic) diagnostics.push('Задание ' + (i + 1) + '\n' + result.diagnostic);
+        if (result.diagnostic) diagnostics.push(t('questionNumber', i + 1) + '\n' + result.diagnostic);
         if (result.fatal) break;
         continue;
       }
@@ -51,6 +51,6 @@ export async function solveGroups(groups) {
     }
   }
   if (!notices.size && !answers.some(group => group.some(list => list.length)))
-    notices.add('ИИ не предложил подходящих ответов для пустых полей.');
+    notices.add(t('aiNoAnswers'));
   return { answers, notices: [...notices], diagnostics };
 }

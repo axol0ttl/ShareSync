@@ -43,6 +43,7 @@
     },
     "dependencies": {
         "events": "^3.3.0",
+        "fflate": "0.8.2",
         "string-similarity": "^4.0.4"
     }
 }

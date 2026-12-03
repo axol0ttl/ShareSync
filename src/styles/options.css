@@ -12,3 +12,10 @@ details{margin:8px 0 12px}summary{cursor:pointer;color:#245d51}#status:not(:empt
 .ai-actions{margin:12px 0 6px}#ai-forget{background:#edf4f0;color:#245d51}footer{text-align:right;color:#526961}
 
 #ai-diagnostics pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 monospace}
+
+#language{margin-inline-start:auto;width:auto;padding:5px 8px}
+footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#check-update{background:transparent;color:#176655;padding-inline:0;text-align:start}
+#update{border-color:#85b4a1;background:#f6fcf9}
+.update-actions{flex-wrap:wrap;margin-top:8px}
+.external-subject{display:block;padding:7px 8px;overflow-wrap:anywhere}

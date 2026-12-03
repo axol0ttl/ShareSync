@@ -4,6 +4,7 @@ import { courseKey, openQuestions, openSkipAnswers, parsePolyvsp, polyAnswers } 
 import { moodleQuestions, moodleAnswers } from './moodle';
 import { syncShareContext, syncShareAnswers } from './syncshare';
 import { applyAnswer, filled } from './fields';
+import { translator } from '../shared/i18n';
 
 const open = /(^|\.)openedu\.ru$/i.test(location.hostname);
 const collect = open ? openQuestions : moodleQuestions;
@@ -12,13 +13,13 @@ let lastLookup, snapshot, lastAI;
 let sequence = 0;
 const documentId = Math.random().toString(36).slice(2);
 
-async function polyRows(url) {
+async function polyRows(url, t) {
   const key = 'rows:' + url;
   const cached = (await browser.storage.local.get(key))[key];
   if (cached && Date.now() - cached.time < ttl) return cached.rows;
   try {
     const rows = parsePolyvsp(await send('poly', { url }));
-    if (!rows.length) throw new Error('На странице PolyVSP нет таблицы с ответами.');
+    if (!rows.length) throw new Error(t('missingPolyTable'));
     await browser.storage.local.set({ [key]: { time: Date.now(), rows } });
     return rows;
   } catch (e) {
@@ -27,13 +28,13 @@ async function polyRows(url) {
   }
 }
 
-async function lookup(groups, course, context) {
+async function lookup(groups, course, context, t) {
   const notices = [];
   const answers = groups.map(g => g.fields.map(() => []));
   async function skip() {
     const data = await send('search', { items: groups.map(g => g.wire), course });
     if (data.unconfigured && (open || groups.some(g => !g.syncShare)))
-      notices.push('Дополнительную базу SkipEdu можно подключить в настройках.');
+      notices.push(t('skipAvailableInSettings'));
     groups.forEach((g, i) => {
       const candidates = open ? [openSkipAnswers(g, data.results[i])] : moodleAnswers(g, data.results[i]);
       candidates.forEach((list, j) => answers[i][j].push(...list));
@@ -43,8 +44,8 @@ async function lookup(groups, course, context) {
     const key = sourceKey(course);
     const stored = await browser.storage.local.get([key, sourceKey('')]);
     const urls = stored[key] || stored[sourceKey('')] || [];
-    if (!urls.length) notices.push('Выберите страницы PolyVSP для этого курса в настройках.');
-    const result = await Promise.allSettled(urls.map(polyRows));
+    if (!urls.length) notices.push(t('selectPolySubjects'));
+    const result = await Promise.allSettled(urls.map(url => polyRows(url, t)));
     const rows = [];
     for (const page of result) {
       if (page.status === 'fulfilled') page.value.forEach(row => rows.push(row));
@@ -54,17 +55,16 @@ async function lookup(groups, course, context) {
   }
   async function syncShare() {
     if (!groups.some(g => g.syncShare)) return;
-    const names = { courseId: 'курса', quizId: 'теста', attemptId: 'попытки', moodleId: 'пользователя' };
-    const missing = Object.keys(names).filter(key => !context[key]);
+    const missing = ['courseId', 'quizId', 'attemptId', 'moodleId'].filter(key => !context[key]);
     if (missing.length) {
-      notices.push('SyncShare · На странице Moodle не найден ID ' + missing.map(k => names[k]).join(', ') + '.');
+      notices.push(t('missingMoodleIds', missing.map(key => t(key + 'Name')).join(', ')));
       return;
     }
     await Promise.all(groups.map(async (g, i) => {
       if (!g.syncShare) return;
       try {
         const solutions = await send('solution', { query: { ...context, ...g.syncShare.query } });
-        syncShareAnswers(g, solutions, answers[i], notices);
+        syncShareAnswers(g, solutions, answers[i], notices, t);
       } catch (e) { notices.push('SyncShare · ' + e.message); }
     }));
   }
@@ -78,16 +78,20 @@ function lookupKey(course, groups, context) {
 }
 
 async function scan(request) {
-  const groups = collect();
+  const { language } = request;
+  const t = translator(language);
+  const groups = collect(t);
   const course = request.course || courseKey(location.href);
   const context = open ? null : syncShareContext();
   const key = lookupKey(course, groups, context);
-  if (request.refresh || lastLookup?.key !== key) {
-    lastLookup = { key, promise: groups.length ? lookup(groups, course, context) : Promise.resolve({ answers: [], notices: [] }) };
+  if (request.refresh || lastLookup?.key !== key || lastLookup.language !== language) {
+    lastLookup = { key, language, promise: groups.length ? lookup(groups, course, context, t) : Promise.resolve({ answers: [], notices: [] }) };
   }
   const current = lastLookup;
-  if (request.ai && groups.length) lastAI = { key, promise: solveGroups(groups) };
-  const ai = lastAI?.key === key ? await lastAI.promise : null;
+  if (request.ai && groups.length) lastAI = { key, language, promise: solveGroups(groups, t) };
+  const aiRun = lastAI?.key === key ? lastAI : null;
+  const ai = aiRun ? await aiRun.promise : null;
+  const aiMessages = aiRun?.language === language ? ai : null;
   const { answers, notices } = await current.promise;
   if (current !== lastLookup) return null;
   const entries = [];
@@ -100,13 +104,13 @@ async function scan(request) {
     entries.push({ field, title: g.q, caption: field.caption, answers: [...unique.values()] });
   }));
   const token = documentId + '-' + ++sequence;
-  snapshot = { entries, token, key, course };
-  return { token, diagnostics: ai?.diagnostics || [], notices: notices.concat(ai?.notices || []), course, entries: entries.map(({ field, ...e }) => ({ ...e, filled: filled(field) })) };
+  snapshot = { entries, token, key, course, language };
+  return { token, diagnostics: aiMessages?.diagnostics || [], notices: notices.concat(aiMessages?.notices || []), course, entries: entries.map(({ field, ...e }) => ({ ...e, filled: filled(field) })) };
 }
 
 async function apply(request) {
   if (request.token !== snapshot?.token) return { stale: true, count: 0 };
-  const groups = collect();
+  const groups = collect(translator(snapshot.language));
   if (lookupKey(snapshot.course, groups, open ? null : syncShareContext()) !== snapshot.key)
     return { stale: true, count: 0 };
   const fields = groups.flatMap(g => g.fields);

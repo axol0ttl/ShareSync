@@ -7,5 +7,458 @@
     },
     "magicMenuSubmissions": {
         "message": "Пользователи"
+    },
+    "languageLabel": {
+        "message": "Язык интерфейса"
+    },
+    "optionsTitle": {
+        "message": "Источники ответов · SyncShare"
+    },
+    "answerSources": {
+        "message": "Источники ответов"
+    },
+    "aiTitle": {
+        "message": "Искусственный интеллект"
+    },
+    "aiDescription": {
+        "message": "Кнопка «Спросить ИИ» отправляет выбранному провайдеру текст задания и варианты ответов. Запросы оплачиваются по вашему тарифу API."
+    },
+    "provider": {
+        "message": "Провайдер"
+    },
+    "apiKey": {
+        "message": "API-ключ"
+    },
+    "model": {
+        "message": "Модель"
+    },
+    "saveProvider": {
+        "message": "Сохранить и выбрать"
+    },
+    "removeKey": {
+        "message": "Удалить ключ"
+    },
+    "checkGemini": {
+        "message": "Проверить Gemini"
+    },
+    "aiErrorDetails": {
+        "message": "Подробности ошибки ИИ"
+    },
+    "checkingConnection": {
+        "message": "Проверяем подключение…"
+    },
+    "skipKey": {
+        "message": "Ключ SkipEdu"
+    },
+    "connect": {
+        "message": "Подключить"
+    },
+    "disconnect": {
+        "message": "Отключить"
+    },
+    "openeduSettings": {
+        "message": "Настройки OpenEdu"
+    },
+    "defaultCourses": {
+        "message": "По умолчанию для всех курсов"
+    },
+    "polySubjects": {
+        "message": "Предметы PolyVSP"
+    },
+    "subjectSearch": {
+        "message": "Поиск предмета"
+    },
+    "subjectSearchPlaceholder": {
+        "message": "Найти предмет по названию"
+    },
+    "subjectList": {
+        "message": "Список предметов"
+    },
+    "reloadCatalog": {
+        "message": "Обновить каталог"
+    },
+    "addByLink": {
+        "message": "Добавить по ссылке"
+    },
+    "subjectUrl": {
+        "message": "Страница предмета на PolyVSP"
+    },
+    "saveSelection": {
+        "message": "Сохранить выбор"
+    },
+    "sourcePreference": {
+        "message": "Если ответ есть в обеих базах"
+    },
+    "askWhenBoth": {
+        "message": "Спросить при совпадении"
+    },
+    "skipConnected": {
+        "message": "Подключено для OpenEdu и Moodle."
+    },
+    "skipRequiresKey": {
+        "message": "Для поиска нужен ключ вашей учётной записи."
+    },
+    "skipConnectedNotice": {
+        "message": "SkipEdu подключён."
+    },
+    "skipRemoved": {
+        "message": "Ключ удалён из SyncShare."
+    },
+    "preferenceSaved": {
+        "message": "Предпочтение сохранено."
+    },
+    "keySaved": {
+        "message": "Ключ сохранён"
+    },
+    "providerSelected": {
+        "message": "Выбран {1}."
+    },
+    "aiNotConnected": {
+        "message": "ИИ ещё не подключён."
+    },
+    "checkingKeyModel": {
+        "message": "Проверяем сохранённый ключ и модель…"
+    },
+    "geminiAccessRequired": {
+        "message": "Для проверки нужен доступ расширения к серверу Gemini."
+    },
+    "enterApiKey": {
+        "message": "Введите API-ключ."
+    },
+    "currentCourse": {
+        "message": "Текущий курс · {1}"
+    },
+    "selectedSubjects": {
+        "message": "Выбрано: {1}"
+    },
+    "noSubjects": {
+        "message": "Ничего не найдено."
+    },
+    "loadingCatalog": {
+        "message": "Загружаем каталог…"
+    },
+    "cachedCatalog": {
+        "message": "Каталог недоступен. Показан сохранённый список."
+    },
+    "catalogUnavailable": {
+        "message": "Не удалось загрузить каталог. Попробуйте обновить его или добавьте ссылку вручную."
+    },
+    "subjectsSaved": {
+        "message": "Выбор предметов сохранён."
+    },
+    "panelLabel": {
+        "message": "Подсказки SyncShare"
+    },
+    "answers": {
+        "message": "Ответы"
+    },
+    "collapsePanel": {
+        "message": "Свернуть панель"
+    },
+    "fillBlanks": {
+        "message": "Заполнить пропуски"
+    },
+    "refresh": {
+        "message": "Обновить"
+    },
+    "settings": {
+        "message": "Настройки"
+    },
+    "askAi": {
+        "message": "Спросить ИИ"
+    },
+    "answersUnavailable": {
+        "message": "Не удалось получить ответы."
+    },
+    "chooseSource": {
+        "message": "Какую базу предпочитаете?"
+    },
+    "sourceChoiceExplanation": {
+        "message": "Обе базы нашли ответ. Запомним ваш выбор для следующих заданий."
+    },
+    "filled": {
+        "message": "заполнено"
+    },
+    "referenceOnly": {
+        "message": "для справки"
+    },
+    "verifyAnswer": {
+        "message": "проверьте"
+    },
+    "answerCount": {
+        "message": "Найдены ответы для {1} из {2} полей."
+    },
+    "noSupportedFields": {
+        "message": "На этой странице пока нет поддерживаемых полей."
+    },
+    "solvingWithAi": {
+        "message": "ИИ решает задания…"
+    },
+    "lookingForAnswers": {
+        "message": "Ищем ответы…"
+    },
+    "filledCount": {
+        "message": "Заполнено полей: {1}."
+    },
+    "staleAnswers": {
+        "message": "Страница изменилась, подсказки обновлены."
+    },
+    "extensionUnavailable": {
+        "message": "Расширение недоступно. Обновите страницу."
+    },
+    "invalidPolyUrl": {
+        "message": "Укажите HTTPS-ссылку на страницу polyvsp.ru."
+    },
+    "questionNumber": {
+        "message": "Задание {1}"
+    },
+    "aiNoAnswers": {
+        "message": "ИИ не предложил подходящих ответов для пустых полей."
+    },
+    "missingPolyTable": {
+        "message": "На странице PolyVSP нет таблицы с ответами."
+    },
+    "skipAvailableInSettings": {
+        "message": "Дополнительную базу SkipEdu можно подключить в настройках."
+    },
+    "selectPolySubjects": {
+        "message": "Выберите страницы PolyVSP для этого курса в настройках."
+    },
+    "missingMoodleIds": {
+        "message": "SyncShare · На странице Moodle не найден ID {1}."
+    },
+    "courseIdName": {
+        "message": "курса"
+    },
+    "quizIdName": {
+        "message": "теста"
+    },
+    "attemptIdName": {
+        "message": "попытки"
+    },
+    "moodleIdName": {
+        "message": "пользователя"
+    },
+    "blankNumber": {
+        "message": "Пропуск {1}"
+    },
+    "suggestionsLocked": {
+        "message": "Доступ к подсказкам ограничен."
+    },
+    "openSettings": {
+        "message": "Откройте настройки SyncShare."
+    },
+    "skipKeyRejected": {
+        "message": "SkipEdu отклонил ключ."
+    },
+    "tabUnavailable": {
+        "message": "Вкладка недоступна."
+    },
+    "openQuestionPage": {
+        "message": "Откройте страницу задания."
+    },
+    "openMoodleAttempt": {
+        "message": "Откройте попытку Moodle."
+    },
+    "serviceHttpError": {
+        "message": "Сервис вернул HTTP {1}"
+    },
+    "invalidServiceResponse": {
+        "message": "Неизвестный формат ответа сервиса."
+    },
+    "openOnCoursePage": {
+        "message": "Откройте панель на странице курса."
+    },
+    "unknownCommand": {
+        "message": "Неизвестная команда SyncShare."
+    },
+    "http400Hint": {
+        "message": "проверьте параметры запроса"
+    },
+    "http401Hint": {
+        "message": "проверьте API-ключ"
+    },
+    "http403Hint": {
+        "message": "проверьте доступ ключа к сервису"
+    },
+    "http404Hint": {
+        "message": "проверьте название и доступность модели"
+    },
+    "http429Hint": {
+        "message": "проверьте квоту или повторите позже"
+    },
+    "http503Hint": {
+        "message": "сервис временно недоступен"
+    },
+    "configureAi": {
+        "message": "Выберите ИИ и сохраните API-ключ в настройках."
+    },
+    "saveApiKey": {
+        "message": "Сохраните API-ключ {1} в настройках."
+    },
+    "invalidApiKeyCharacters": {
+        "message": "{1} · Ключ содержит пробельные или непечатные символы. Вставьте ключ заново в настройках."
+    },
+    "utcTime": {
+        "message": "Время (UTC)"
+    },
+    "hidden": {
+        "message": "скрыто"
+    },
+    "server": {
+        "message": "Сервер"
+    },
+    "request": {
+        "message": "Запрос"
+    },
+    "requestTime": {
+        "message": "Время запроса (мс)"
+    },
+    "serverAccess": {
+        "message": "Доступ расширения к серверу"
+    },
+    "unknown": {
+        "message": "неизвестно"
+    },
+    "accessGranted": {
+        "message": "есть"
+    },
+    "accessMissing": {
+        "message": "отсутствует"
+    },
+    "requestStage": {
+        "message": "Этап"
+    },
+    "checkingAccess": {
+        "message": "проверка доступа"
+    },
+    "allowGeminiAccess": {
+        "message": "В настройках SyncShare нажмите «Проверить Gemini» и разрешите доступ к серверу Google."
+    },
+    "allowProviderAccess": {
+        "message": "Разрешите расширению доступ к серверу провайдера в настройках браузера."
+    },
+    "connecting": {
+        "message": "соединение"
+    },
+    "readingResponse": {
+        "message": "чтение ответа"
+    },
+    "timedOut": {
+        "message": "Истекло время ожидания ({1} с)."
+    },
+    "serviceError": {
+        "message": "ошибка сервиса"
+    },
+    "unexpectedResponse": {
+        "message": "Сервер вернул ответ в неожиданном формате."
+    },
+    "browserError": {
+        "message": "Ошибка браузера"
+    },
+    "networkCode": {
+        "message": "Код сети"
+    },
+    "browserOnline": {
+        "message": "Браузер в сети"
+    },
+    "yes": {
+        "message": "да"
+    },
+    "no": {
+        "message": "нет"
+    },
+    "connectionInterrupted": {
+        "message": "Соединение прервалось при чтении ответа."
+    },
+    "noHttpResponse": {
+        "message": "Браузер не получил HTTP-ответ. Проверьте подключение и доступ расширения к серверу."
+    },
+    "apiStatus": {
+        "message": "Статус API"
+    },
+    "apiReason": {
+        "message": "Причина API"
+    },
+    "apiCode": {
+        "message": "Код API"
+    },
+    "googleRejectedKey": {
+        "message": "Google отклонил ключ"
+    },
+    "geminiRegionUnavailable": {
+        "message": "Gemini API недоступен в регионе запроса"
+    },
+    "parsingResponse": {
+        "message": "разбор ответа"
+    },
+    "geminiFinish": {
+        "message": "Завершение Gemini"
+    },
+    "generationInterrupted": {
+        "message": "Генерация прервана ({1})."
+    },
+    "textGenerationUnsupported": {
+        "message": "Модель не поддерживает генерацию текста."
+    },
+    "geminiCheckPassed": {
+        "message": "Gemini · Ключ принят, модель {1} доступна."
+    },
+    "answersMismatch": {
+        "message": "Не удалось сопоставить ответ с полями задания."
+    },
+    "checkForUpdates": {
+        "message": "Проверить обновления"
+    },
+    "installUpdate": {
+        "message": "Установить обновление"
+    },
+    "openUpdater": {
+        "message": "Открыть обновление"
+    },
+    "downloadUpdate": {
+        "message": "Скачать пакет"
+    },
+    "updateAvailable": {
+        "message": "Доступно обновление SyncShare {1}"
+    },
+    "updateAvailableBuild": {
+        "message": "Доступно обновление SyncShare {1} · сборка {2}"
+    },
+    "updateCurrent": {
+        "message": "Установлена последняя версия SyncShare."
+    },
+    "updateCheckFailed": {
+        "message": "Не удалось проверить обновления на GitHub. Попробуйте позже."
+    },
+    "updatePickFolder": {
+        "message": "Чтобы установить обновление с сохранением настроек, выберите папку, из которой Chrome загрузил SyncShare."
+    },
+    "updateChromeManually": {
+        "message": "Распакуйте пакет в ту же папку, из которой загружен SyncShare, и перезагрузите расширение на странице chrome://extensions."
+    },
+    "updateFirefoxManually": {
+        "message": "Скачайте XPI и выберите его через «Загрузить временное дополнение» на странице about:debugging."
+    },
+    "updateInstalling": {
+        "message": "Скачиваем и устанавливаем обновление…"
+    },
+    "updateWrongFolder": {
+        "message": "Выберите именно ту папку, из которой Chrome загрузил текущий SyncShare."
+    },
+    "updateDownloadFailed": {
+        "message": "Не удалось скачать пакет с GitHub."
+    },
+    "updateVerificationFailed": {
+        "message": "Не удалось проверить пакет обновления. Пакет не установлен."
+    },
+    "updateInstallFailed": {
+        "message": "Не удалось обновить расширение. Попробуйте снова или скачайте пакет."
+    },
+    "updateRollbackFailed": {
+        "message": "Не удалось восстановить все файлы. Скачайте пакет и распакуйте его в папку расширения."
+    },
+    "updateAlreadyInstalling": {
+        "message": "Обновление уже устанавливается в другой вкладке."
     }
 }

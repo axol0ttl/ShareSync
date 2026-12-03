@@ -1,5 +1,6 @@
 import { browser, send } from '../assistant/api';
 import { geminiOrigin, providers } from '../shared/ai-providers';
+import { showMessage, t } from './locale';
 
 export async function setupAI() {
   const form = document.getElementById('ai');
@@ -25,7 +26,9 @@ export async function setupAI() {
     if (name !== provider.value) return;
     submit.disabled = false;
     token.required = !settings?.key;
-    token.placeholder = settings?.key ? 'Ключ сохранён' : '';
+    if (settings?.key) token.dataset.msgPlaceholder = 'keySaved';
+    else delete token.dataset.msgPlaceholder;
+    token.placeholder = settings?.key ? t('keySaved') : '';
     model.value = settings?.model || providers[name];
     forget.hidden = !settings?.key;
     if (name === 'Gemini' && settings?.key) {
@@ -35,22 +38,22 @@ export async function setupAI() {
       check.hidden = false;
     }
     const current = await browser.storage.local.get('aiProvider');
-    if (name === provider.value) status.textContent = current.aiProvider ? 'Выбран ' + current.aiProvider + '.' : 'ИИ ещё не подключён.';
+    if (name === provider.value) showMessage(status, current.aiProvider ? 'providerSelected' : 'aiNotConnected', current.aiProvider);
   }
   check.onclick = async () => {
     check.disabled = true;
     diagnostics.hidden = true;
-    status.textContent = 'Проверяем сохранённый ключ и модель…';
+    showMessage(status, 'checkingKeyModel');
     try {
       const granted = !needsGeminiAccess || await browser.permissions.request({ origins: [geminiOrigin + '/*'] });
-      if (!granted) throw new Error('Для проверки нужен доступ расширения к серверу Gemini.');
+      if (!granted) { showMessage(status, 'geminiAccessRequired'); return; }
       needsGeminiAccess = false;
       const result = await send('check-gemini');
       if (provider.value !== 'Gemini') return;
-      status.textContent = result.notice;
+      showMessage(status, null, result.notice);
       diagnostics.querySelector('pre').textContent = result.diagnostic || '';
       diagnostics.hidden = !result.diagnostic;
-    } catch (e) { if (provider.value === 'Gemini') status.textContent = e.message; }
+    } catch (e) { if (provider.value === 'Gemini') showMessage(status, null, e.message); }
     finally { check.disabled = false; }
   };
   provider.onchange = show;
@@ -58,7 +61,7 @@ export async function setupAI() {
     e.preventDefault();
     const name = provider.value, id = 'ai:' + name;
     const key = token.value.trim() || (await browser.storage.local.get(id))[id]?.key;
-    if (!key) { status.textContent = 'Введите API-ключ.'; return; }
+    if (!key) { showMessage(status, 'enterApiKey'); return; }
     await browser.storage.local.set({ aiProvider: name, [id]: { key, model: model.value.trim() || providers[name] } });
     await show();
   };

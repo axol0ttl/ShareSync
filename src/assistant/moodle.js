@@ -190,7 +190,7 @@ function hashStr(str) {                     // FNV-1a — короткий от�
 }
 
 
-export function moodleQuestions() {
+export function moodleQuestions(t) {
   return parse().map(it => {
     const wire = { q: it.q, kind: it.kind, choices: it.choices };
     let fields;
@@ -204,7 +204,7 @@ export function moodleQuestions() {
           repeat: g.drop && !!it.que.querySelector('.draghome.group' + group + '.choice' + o.value + '.infinite')
         }));
         return { input: g.radio ? g.radios[0] : g.el, kind: g.radio ? 'radio' : g.kind, options,
-          drop: g.drop, place: g.place, group, root: it.que, caption: it.stems?.[i] || 'Пропуск ' + (i + 1) };
+          drop: g.drop, place: g.place, group, root: it.que, caption: it.stems?.[i] || t('blankNumber', i + 1) };
       });
     } else {
       fields = [{ input: it.inputs[0], kind: it.kind, options: it.choices.map((text, i) => ({ text, el: it.inputs[i] })) }];

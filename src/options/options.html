@@ -3,54 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Источники ответов · SyncShare</title>
+  <title data-msg="optionsTitle">SyncShare</title>
   <link rel="stylesheet" href="styles/options.css">
 </head>
 <body>
   <main>
-    <header><img src="icons/icon@32.png" width="28" height="28" alt=""><strong>SyncShare</strong></header>
-    <h1>Источники ответов</h1>
+    <header>
+      <img src="icons/icon@32.png" width="28" height="28" alt=""><strong>SyncShare</strong>
+      <select id="language" data-msg-label="languageLabel" disabled>
+        <option value="ru" lang="ru">Русский</option>
+        <option value="en" lang="en">English</option>
+      </select>
+    </header>
+    <h1 data-msg="answerSources"></h1>
+    <section id="update" hidden>
+      <h2 id="update-title" role="status"></h2>
+      <p id="update-instructions"></p>
+      <div class="row update-actions">
+        <button id="install-update" type="button" data-msg="installUpdate" hidden></button>
+        <a id="download-update" data-msg="downloadUpdate" target="_blank" rel="noopener noreferrer" hidden></a>
+      </div>
+      <p id="update-status" role="status" hidden></p>
+    </section>
     <section>
-      <h2>Искусственный интеллект</h2>
-      <p>Кнопка «Спросить ИИ» отправляет выбранному провайдеру текст задания и варианты ответов. Запросы оплачиваются по вашему тарифу API.</p>
+      <h2 data-msg="aiTitle"></h2>
+      <p data-msg="aiDescription"></p>
       <form id="ai">
-        <label for="ai-provider">Провайдер</label><select id="ai-provider" name="provider"></select>
-        <label for="ai-key">API-ключ</label><input type="password" id="ai-key" name="token" autocomplete="off">
-        <label for="ai-model">Модель</label><input id="ai-model" name="model" maxlength="100" spellcheck="false">
-        <div class="row ai-actions"><button>Сохранить и выбрать</button><button type="button" id="ai-forget" hidden>Удалить ключ</button></div>
+        <label for="ai-provider" data-msg="provider"></label><select id="ai-provider" name="provider"></select>
+        <label for="ai-key" data-msg="apiKey"></label><input type="password" id="ai-key" name="token" autocomplete="off">
+        <label for="ai-model" data-msg="model"></label><input id="ai-model" name="model" maxlength="100" spellcheck="false">
+        <div class="row ai-actions"><button data-msg="saveProvider"></button><button type="button" id="ai-forget" data-msg="removeKey" hidden></button></div>
       </form>
-      <button type="button" id="gemini-check" hidden>Проверить Gemini</button>
-      <details id="ai-diagnostics" hidden><summary>Подробности ошибки ИИ</summary><pre></pre></details>
+      <button type="button" id="gemini-check" data-msg="checkGemini" hidden></button>
+      <details id="ai-diagnostics" hidden><summary data-msg="aiErrorDetails"></summary><pre></pre></details>
       <p id="ai-status" role="status"></p>
     </section>
     <section>
       <h2>SkipEdu</h2>
-      <p id="connection">Проверяем подключение…</p>
-      <form id="login"><label for="key">Ключ SkipEdu</label><div class="row"><input id="key" type="password" required autocomplete="off"><button>Подключить</button></div></form>
-      <button id="disconnect" hidden>Отключить</button>
+      <p id="connection"></p>
+      <form id="login"><label for="key" data-msg="skipKey"></label><div class="row"><input id="key" type="password" required autocomplete="off"><button data-msg="connect"></button></div></form>
+      <button id="disconnect" data-msg="disconnect" hidden></button>
     </section>
     <section>
       <h2>PolyVSP</h2>
       <form id="poly">
-        <label for="course">Настройки OpenEdu</label>
-        <select id="course"><option value="">По умолчанию для всех курсов</option></select>
+        <label for="course" data-msg="openeduSettings"></label>
+        <select id="course"><option value="" data-msg="defaultCourses"></option></select>
         <fieldset id="subjects" disabled>
-          <legend>Предметы PolyVSP</legend>
-          <input id="course-search" type="search" aria-label="Поиск предмета" placeholder="Найти предмет по названию">
-          <div id="course-list" class="courses" role="group" aria-label="Список предметов"></div>
-          <div class="row catalog-meta"><small id="selected-count"></small><button type="button" id="reload-catalog">Обновить каталог</button></div>
+          <legend data-msg="polySubjects"></legend>
+          <input id="course-search" type="search" data-msg-label="subjectSearch" data-msg-placeholder="subjectSearchPlaceholder">
+          <div id="course-list" class="courses" role="group" data-msg-label="subjectList"></div>
+          <div class="row catalog-meta"><small id="selected-count"></small><button type="button" id="reload-catalog" data-msg="reloadCatalog"></button></div>
           <p id="catalog-status" role="status"></p>
-          <details><summary>Добавить по ссылке</summary><label for="custom-url">Страница предмета на PolyVSP</label><input type="url" id="custom-url" placeholder="https://polyvsp.ru/…"></details>
-          <button type="submit">Сохранить выбор</button>
+          <details><summary data-msg="addByLink"></summary><label for="custom-url" data-msg="subjectUrl"></label><input type="url" id="custom-url" placeholder="https://polyvsp.ru/…"></details>
+          <button type="submit" data-msg="saveSelection"></button>
         </fieldset>
       </form>
     </section>
     <section>
-      <label for="preference">Если ответ есть в обеих базах</label>
-      <select id="preference"><option value="">Спросить при совпадении</option><option>PolyVSP</option><option>SkipEdu</option></select>
+      <label for="preference" data-msg="sourcePreference"></label>
+      <select id="preference"><option value="" data-msg="askWhenBoth"></option><option>PolyVSP</option><option>SkipEdu</option></select>
     </section>
     <p role="status" id="status"></p>
-    <footer><small id="version"></small></footer>
+    <footer><button id="check-update" type="button" data-msg="checkForUpdates"></button><small id="version"></small></footer>
   </main>
   <script src="src/options.js"></script>
 </body>

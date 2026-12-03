@@ -7,5 +7,458 @@
     },
     "magicMenuSubmissions": {
         "message": "Submissions"
+    },
+    "languageLabel": {
+        "message": "Interface language"
+    },
+    "optionsTitle": {
+        "message": "Answer sources · SyncShare"
+    },
+    "answerSources": {
+        "message": "Answer sources"
+    },
+    "aiTitle": {
+        "message": "Artificial intelligence"
+    },
+    "aiDescription": {
+        "message": "“Ask AI” sends the question and answer choices to your selected provider. Requests are billed according to your API plan."
+    },
+    "provider": {
+        "message": "Provider"
+    },
+    "apiKey": {
+        "message": "API key"
+    },
+    "model": {
+        "message": "Model"
+    },
+    "saveProvider": {
+        "message": "Save and select"
+    },
+    "removeKey": {
+        "message": "Remove key"
+    },
+    "checkGemini": {
+        "message": "Check Gemini"
+    },
+    "aiErrorDetails": {
+        "message": "AI error details"
+    },
+    "checkingConnection": {
+        "message": "Checking connection…"
+    },
+    "skipKey": {
+        "message": "SkipEdu key"
+    },
+    "connect": {
+        "message": "Connect"
+    },
+    "disconnect": {
+        "message": "Disconnect"
+    },
+    "openeduSettings": {
+        "message": "OpenEdu settings"
+    },
+    "defaultCourses": {
+        "message": "Default for all courses"
+    },
+    "polySubjects": {
+        "message": "PolyVSP subjects"
+    },
+    "subjectSearch": {
+        "message": "Search subjects"
+    },
+    "subjectSearchPlaceholder": {
+        "message": "Find a subject by name"
+    },
+    "subjectList": {
+        "message": "Subject list"
+    },
+    "reloadCatalog": {
+        "message": "Refresh catalog"
+    },
+    "addByLink": {
+        "message": "Add by link"
+    },
+    "subjectUrl": {
+        "message": "PolyVSP subject page"
+    },
+    "saveSelection": {
+        "message": "Save selection"
+    },
+    "sourcePreference": {
+        "message": "When both sources have an answer"
+    },
+    "askWhenBoth": {
+        "message": "Ask which source to use"
+    },
+    "skipConnected": {
+        "message": "Connected for OpenEdu and Moodle."
+    },
+    "skipRequiresKey": {
+        "message": "Enter your account key to search SkipEdu."
+    },
+    "skipConnectedNotice": {
+        "message": "SkipEdu connected."
+    },
+    "skipRemoved": {
+        "message": "Key removed from SyncShare."
+    },
+    "preferenceSaved": {
+        "message": "Preference saved."
+    },
+    "keySaved": {
+        "message": "Key saved"
+    },
+    "providerSelected": {
+        "message": "{1} is selected."
+    },
+    "aiNotConnected": {
+        "message": "AI is not configured yet."
+    },
+    "checkingKeyModel": {
+        "message": "Checking your saved key and model…"
+    },
+    "geminiAccessRequired": {
+        "message": "SyncShare needs access to the Gemini server to run this check."
+    },
+    "enterApiKey": {
+        "message": "Enter an API key."
+    },
+    "currentCourse": {
+        "message": "Current course · {1}"
+    },
+    "selectedSubjects": {
+        "message": "Selected: {1}"
+    },
+    "noSubjects": {
+        "message": "No subjects found."
+    },
+    "loadingCatalog": {
+        "message": "Loading catalog…"
+    },
+    "cachedCatalog": {
+        "message": "The catalog is unavailable. Showing the saved list."
+    },
+    "catalogUnavailable": {
+        "message": "Could not load the catalog. Try refreshing it or add a link manually."
+    },
+    "subjectsSaved": {
+        "message": "Subject selection saved."
+    },
+    "panelLabel": {
+        "message": "SyncShare suggestions"
+    },
+    "answers": {
+        "message": "Answers"
+    },
+    "collapsePanel": {
+        "message": "Collapse panel"
+    },
+    "fillBlanks": {
+        "message": "Fill blanks"
+    },
+    "refresh": {
+        "message": "Refresh"
+    },
+    "settings": {
+        "message": "Settings"
+    },
+    "askAi": {
+        "message": "Ask AI"
+    },
+    "answersUnavailable": {
+        "message": "Could not retrieve answers."
+    },
+    "chooseSource": {
+        "message": "Which source do you prefer?"
+    },
+    "sourceChoiceExplanation": {
+        "message": "Both sources found an answer. SyncShare will remember your choice for future questions."
+    },
+    "filled": {
+        "message": "filled"
+    },
+    "referenceOnly": {
+        "message": "for reference"
+    },
+    "verifyAnswer": {
+        "message": "check this answer"
+    },
+    "answerCount": {
+        "message": "Fields with answers: {1} of {2}."
+    },
+    "noSupportedFields": {
+        "message": "There are no supported fields on this page."
+    },
+    "solvingWithAi": {
+        "message": "AI is working on the questions…"
+    },
+    "lookingForAnswers": {
+        "message": "Looking for answers…"
+    },
+    "filledCount": {
+        "message": "Fields filled: {1}."
+    },
+    "staleAnswers": {
+        "message": "The page changed, so suggestions were refreshed."
+    },
+    "extensionUnavailable": {
+        "message": "SyncShare is unavailable. Refresh the page."
+    },
+    "invalidPolyUrl": {
+        "message": "Enter an HTTPS link to a page on polyvsp.ru."
+    },
+    "questionNumber": {
+        "message": "Question {1}"
+    },
+    "aiNoAnswers": {
+        "message": "AI did not suggest suitable answers for the blank fields."
+    },
+    "missingPolyTable": {
+        "message": "The PolyVSP page has no answer table."
+    },
+    "skipAvailableInSettings": {
+        "message": "Connect SkipEdu in Settings to use it as an additional source."
+    },
+    "selectPolySubjects": {
+        "message": "Select PolyVSP pages for this course in Settings."
+    },
+    "missingMoodleIds": {
+        "message": "SyncShare · The Moodle page is missing these IDs: {1}."
+    },
+    "courseIdName": {
+        "message": "course"
+    },
+    "quizIdName": {
+        "message": "quiz"
+    },
+    "attemptIdName": {
+        "message": "attempt"
+    },
+    "moodleIdName": {
+        "message": "user"
+    },
+    "blankNumber": {
+        "message": "Blank {1}"
+    },
+    "suggestionsLocked": {
+        "message": "Access to suggestions is restricted."
+    },
+    "openSettings": {
+        "message": "Open SyncShare Settings."
+    },
+    "skipKeyRejected": {
+        "message": "SkipEdu rejected the key."
+    },
+    "tabUnavailable": {
+        "message": "The tab is unavailable."
+    },
+    "openQuestionPage": {
+        "message": "Open the question page."
+    },
+    "openMoodleAttempt": {
+        "message": "Open a Moodle quiz attempt."
+    },
+    "serviceHttpError": {
+        "message": "The service returned HTTP {1}"
+    },
+    "invalidServiceResponse": {
+        "message": "The service returned an unexpected response format."
+    },
+    "openOnCoursePage": {
+        "message": "Open the panel on the course page."
+    },
+    "unknownCommand": {
+        "message": "Unknown SyncShare command."
+    },
+    "http400Hint": {
+        "message": "check the request parameters"
+    },
+    "http401Hint": {
+        "message": "check the API key"
+    },
+    "http403Hint": {
+        "message": "check whether the key has access to the service"
+    },
+    "http404Hint": {
+        "message": "check the model name and availability"
+    },
+    "http429Hint": {
+        "message": "check your quota or try again later"
+    },
+    "http503Hint": {
+        "message": "service temporarily unavailable"
+    },
+    "configureAi": {
+        "message": "Select an AI provider and save an API key in Settings."
+    },
+    "saveApiKey": {
+        "message": "Save your {1} API key in Settings."
+    },
+    "invalidApiKeyCharacters": {
+        "message": "{1} · The key contains whitespace or non-printable characters. Paste the key again in Settings."
+    },
+    "utcTime": {
+        "message": "Time (UTC)"
+    },
+    "hidden": {
+        "message": "hidden"
+    },
+    "server": {
+        "message": "Server"
+    },
+    "request": {
+        "message": "Request"
+    },
+    "requestTime": {
+        "message": "Request time (ms)"
+    },
+    "serverAccess": {
+        "message": "Extension access to server"
+    },
+    "unknown": {
+        "message": "unknown"
+    },
+    "accessGranted": {
+        "message": "granted"
+    },
+    "accessMissing": {
+        "message": "missing"
+    },
+    "requestStage": {
+        "message": "Stage"
+    },
+    "checkingAccess": {
+        "message": "checking access"
+    },
+    "allowGeminiAccess": {
+        "message": "In SyncShare Settings, click “Check Gemini” and grant access to the Google server."
+    },
+    "allowProviderAccess": {
+        "message": "Allow SyncShare to access the provider’s server in your browser settings."
+    },
+    "connecting": {
+        "message": "connecting"
+    },
+    "readingResponse": {
+        "message": "reading the response"
+    },
+    "timedOut": {
+        "message": "The request timed out ({1} s)."
+    },
+    "serviceError": {
+        "message": "service error"
+    },
+    "unexpectedResponse": {
+        "message": "The server returned an unexpected response format."
+    },
+    "browserError": {
+        "message": "Browser error"
+    },
+    "networkCode": {
+        "message": "Network code"
+    },
+    "browserOnline": {
+        "message": "Browser online"
+    },
+    "yes": {
+        "message": "yes"
+    },
+    "no": {
+        "message": "no"
+    },
+    "connectionInterrupted": {
+        "message": "The connection was interrupted while reading the response."
+    },
+    "noHttpResponse": {
+        "message": "The browser received no HTTP response. Check your connection and SyncShare’s access to the server."
+    },
+    "apiStatus": {
+        "message": "API status"
+    },
+    "apiReason": {
+        "message": "API reason"
+    },
+    "apiCode": {
+        "message": "API code"
+    },
+    "googleRejectedKey": {
+        "message": "Google rejected the key"
+    },
+    "geminiRegionUnavailable": {
+        "message": "The Gemini API is unavailable in the request region"
+    },
+    "parsingResponse": {
+        "message": "parsing the response"
+    },
+    "geminiFinish": {
+        "message": "Gemini finish reason"
+    },
+    "generationInterrupted": {
+        "message": "Generation stopped ({1})."
+    },
+    "textGenerationUnsupported": {
+        "message": "The model does not support text generation."
+    },
+    "geminiCheckPassed": {
+        "message": "Gemini · Key accepted, model {1} is available."
+    },
+    "answersMismatch": {
+        "message": "Could not match the response to the question fields."
+    },
+    "checkForUpdates": {
+        "message": "Check for updates"
+    },
+    "installUpdate": {
+        "message": "Install update"
+    },
+    "openUpdater": {
+        "message": "Open updater"
+    },
+    "downloadUpdate": {
+        "message": "Download package"
+    },
+    "updateAvailable": {
+        "message": "SyncShare {1} is available"
+    },
+    "updateAvailableBuild": {
+        "message": "SyncShare {1} · build {2} is available"
+    },
+    "updateCurrent": {
+        "message": "SyncShare is up to date."
+    },
+    "updateCheckFailed": {
+        "message": "Could not check GitHub for updates. Try again later."
+    },
+    "updatePickFolder": {
+        "message": "To update and keep your settings, select the folder Chrome loaded SyncShare from."
+    },
+    "updateChromeManually": {
+        "message": "Extract the package into the existing SyncShare folder and reload the extension at chrome://extensions."
+    },
+    "updateFirefoxManually": {
+        "message": "Download the XPI and select it through “Load Temporary Add-on” at about:debugging."
+    },
+    "updateInstalling": {
+        "message": "Downloading and installing the update…"
+    },
+    "updateWrongFolder": {
+        "message": "Select the folder Chrome loaded the current SyncShare from."
+    },
+    "updateDownloadFailed": {
+        "message": "Could not download the package from GitHub."
+    },
+    "updateVerificationFailed": {
+        "message": "The update package failed verification."
+    },
+    "updateInstallFailed": {
+        "message": "Could not install the update. Try again or download the package."
+    },
+    "updateRollbackFailed": {
+        "message": "Some files could not be restored. Download the package and extract it into the extension folder."
+    },
+    "updateAlreadyInstalling": {
+        "message": "An update is already installing in another tab."
     }
 }

@@ -3,16 +3,44 @@ import { browser, send } from '../assistant/api';
 import { courseKey } from '../assistant/openedu';
 
 import { setupCatalog } from './catalog';
+import { setupUpdates } from './updates';
+import { getLanguage, languageKey, normalizeLanguage } from '../shared/i18n';
+import { localizeOptions, showMessage } from './locale';
 
 const el = id => document.getElementById(id);
-const say = message => { el('status').textContent = message; };
+const say = (...message) => showMessage(el('status'), ...message);
 function connection(connected) {
-  el('connection').textContent = connected ? 'Подключено для OpenEdu и Moodle.' : 'Для поиска нужен ключ вашей учётной записи.';
+  showMessage(el('connection'), connected ? 'skipConnected' : 'skipRequiresKey');
   el('login').hidden = connected;
   el('disconnect').hidden = !connected;
 }
 async function init() {
+  const selector = el('language');
+  let language = await getLanguage();
+  function applyLanguage(value) {
+    language = normalizeLanguage(value);
+    selector.value = language;
+    localizeOptions(language);
+  }
+  applyLanguage(language);
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes[languageKey]) applyLanguage(changes[languageKey].newValue);
+  });
+  selector.disabled = false;
+  selector.onchange = async () => {
+    selector.disabled = true;
+    try {
+      const selected = normalizeLanguage(selector.value);
+      await browser.storage.local.set({ [languageKey]: selected });
+      applyLanguage(selected);
+    } catch (error) {
+      selector.value = language;
+      say(null, error.message);
+    } finally { selector.disabled = false; }
+  };
+  showMessage(el('connection'), 'checkingConnection');
   el('version').textContent = 'SyncShare ' + browser.runtime.getManifest().version;
+  setupUpdates().catch(() => {});
   await setupAI();
   const s = await browser.storage.local.get(['preference', 'skipKey']);
   el('preference').value = s.preference || '';
@@ -29,17 +57,17 @@ el('login').onsubmit = async e => {
     await send('login', { key: el('key').value.trim() });
     el('key').value = '';
     connection(true);
-    say('SkipEdu подключён.');
-  } catch (err) { say(err.message); }
+    say('skipConnectedNotice');
+  } catch (err) { say(null, err.message); }
   finally { b.disabled = false; }
 };
 el('disconnect').onclick = async () => {
   await browser.storage.local.remove('skipKey');
   connection(false);
-  say('Ключ удалён из SyncShare.');
+  say('skipRemoved');
 };
 el('preference').onchange = async () => {
   await browser.storage.local.set({ preference: el('preference').value });
-  say('Предпочтение сохранено.');
+  say('preferenceSaved');
 };
-init().catch(err => say(err.message));
+init().catch(err => say(null, err.message));

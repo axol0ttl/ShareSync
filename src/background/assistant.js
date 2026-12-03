@@ -1,5 +1,7 @@
 import { askAI, checkGemini } from './ai';
 import { browser, polyUrl } from '../assistant/api';
+import { getLanguage, translator } from '../shared/i18n';
+import { checkUpdates } from './updates';
 
 const api = 'https://api.skipedu.xyz';
 const isOpen = url => /^https:\/\/(?:[\w-]+\.)*openedu\.ru(?:\/|$)/i.test(url || '');
@@ -18,37 +20,40 @@ async function skipPost(path, key, device, payload) {
 }
 
 async function handle(m, sender) {
+  if (m.op === 'check-update' && sender.url?.split(/[?#]/)[0] === optionsUrl) return checkUpdates(m.force === true);
+  const language = await getLanguage();
+  const t = translator(language);
   const tab = sender.tab?.id;
   if (m.op === 'check-gemini') {
-    if (sender.url?.split('?')[0] !== optionsUrl) throw new Error('Откройте настройки SyncShare.');
-    return checkGemini();
+    if (sender.url?.split('?')[0] !== optionsUrl) throw new Error(t('openSettings'));
+    return checkGemini(t);
   }
   if (m.op === 'login') {
-    if (sender.url?.split('?')[0] !== optionsUrl) throw new Error('Откройте настройки SyncShare.');
+    if (sender.url?.split('?')[0] !== optionsUrl) throw new Error(t('openSettings'));
     const { device = crypto.randomUUID() } = await browser.storage.local.get('device');
     await browser.storage.local.set({ device });
     const data = await skipPost('/api/validate-key', m.key, device, { deviceId: device });
-    if (!data.valid) throw new Error('SkipEdu отклонил ключ.');
+    if (!data.valid) throw new Error(t('skipKeyRejected'));
     await browser.storage.local.set({ skipKey: m.key });
     return true;
   }
-  if (tab == null) throw new Error('Вкладка недоступна.');
+  if (tab == null) throw new Error(t('tabUnavailable'));
   switch (m.op) {
     case 'ai':
       if (!isOpen(sender.url) && !new URL(sender.url).pathname.endsWith('/mod/quiz/attempt.php'))
-        throw new Error('Откройте страницу задания.');
-      return askAI(m.question);
+        throw new Error(t('openQuestionPage'));
+      return askAI(m.question, t);
     case 'settings':
       await browser.tabs.create({ url: optionsUrl + '?course=' + encodeURIComponent(m.course || '') });
       return true;
     case 'poly': {
-      const response = await fetch(polyUrl(m.url), { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(15000) });
+      const response = await fetch(polyUrl(m.url, t), { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(15000) });
       if (!response.ok) throw new Error('PolyVSP · HTTP ' + response.status);
       return response.text();
     }
     case 'solution': {
       const page = new URL(sender.url);
-      if (!page.pathname.endsWith('/mod/quiz/attempt.php')) throw new Error('Откройте попытку Moodle.');
+      if (!page.pathname.endsWith('/mod/quiz/attempt.php')) throw new Error(t('openMoodleAttempt'));
       const url = new URL('https://syncshare.ru/api/v2/quiz/solution');
       url.searchParams.set('host', page.host);
       url.searchParams.set('client', browser.runtime.getManifest().version);
@@ -56,9 +61,9 @@ async function handle(m, sender) {
         if (m.query[key] != null) url.searchParams.set(key, m.query[key]);
       }
       const response = await fetch(url.href, { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(15000) });
-      if (!response.ok) throw new Error('Сервис вернул HTTP ' + response.status);
+      if (!response.ok) throw new Error(t('serviceHttpError', response.status));
       const data = await response.json();
-      if (!Array.isArray(data)) throw new Error('Неизвестный формат ответа сервиса.');
+      if (!Array.isArray(data)) throw new Error(t('invalidServiceResponse'));
       return data;
     }
     case 'search': {
@@ -81,22 +86,22 @@ async function handle(m, sender) {
       return { results };
     }
     case 'scan': {
-      if (sender.frameId !== 0) throw new Error('Откройте панель на странице курса.');
+      if (sender.frameId !== 0) throw new Error(t('openOnCoursePage'));
       const frames = isOpen(sender.url) ? await browser.webNavigation.getAllFrames({ tabId: tab }) : [{ frameId: 0 }];
       const reports = await Promise.all(frames.filter(f => f.frameId === 0 || isOpen(f.url)).map(async f => {
         try {
-          const report = await toFrame(tab, f.frameId, { op: 'scan', course: m.course, refresh: m.refresh, ai: m.ai });
+          const report = await toFrame(tab, f.frameId, { op: 'scan', course: m.course, refresh: m.refresh, ai: m.ai, language });
           return report && { ...report, frameId: f.frameId };
         } catch { return null; } // A frame can navigate while its answers are loading.
       }));
       return reports.filter(Boolean);
     }
     case 'apply':
-      if (sender.frameId !== 0) throw new Error('Откройте панель на странице курса.');
+      if (sender.frameId !== 0) throw new Error(t('openOnCoursePage'));
       return toFrame(tab, m.frameId, { op: 'apply', token: m.token, choices: m.choices, onlyEmpty: m.onlyEmpty });
     case 'changed':
       return toFrame(tab, 0, { op: 'changed' });
-    default: throw new Error('Неизвестная команда SyncShare.');
+    default: throw new Error(t('unknownCommand'));
   }
 }
 

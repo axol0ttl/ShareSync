@@ -119,12 +119,12 @@ function matchAnchor(anchor, choices) {
   return indices.length === 1 ? indices[0] : -1;
 }
 
-export function syncShareAnswers(group, solutions, answers, notices) {
+export function syncShareAnswers(group, solutions, answers, notices, t) {
   const anchors = group.syncShare.anchors;
   for (const solution of solutions) {
     if (!solution || typeof solution !== 'object') continue;
     const locked = solution.suggestionsLock;
-    if (locked) notices.push('SyncShare · ' + (locked.message || 'Доступ к подсказкам ограничен.'));
+    if (locked) notices.push('SyncShare · ' + (locked.message || t('suggestionsLocked')));
     const matched = group.wire.kind === 'match';
     const parts = group.syncShare.parts;
     const fieldIndex = parts ? parts.findIndex(p => p.index === solution.anchor?.index && p.type === solution.anchor?.__type)
