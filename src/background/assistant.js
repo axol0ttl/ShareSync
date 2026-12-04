@@ -1,4 +1,4 @@
-import { askAI, checkGemini } from './ai';
+import { askAI, checkAI } from './ai';
 import { browser, polyUrl } from '../assistant/api';
 import { getLanguage, translator } from '../shared/i18n';
 import { checkUpdates } from './updates';
@@ -28,9 +28,9 @@ async function handle(m, sender) {
   const language = await getLanguage();
   const t = translator(language);
   const tab = sender.tab?.id;
-  if (m.op === 'check-gemini') {
-    if (sender.url?.split('?')[0] !== optionsUrl) throw new Error(t('openSettings'));
-    return checkGemini(t);
+  if (m.op === 'check-ai') {
+    if (sender.url?.split(/[?#]/)[0] !== optionsUrl) throw new Error(t('openSettings'));
+    return checkAI(m.provider, m.settings, t);
   }
   if (m.op === 'login') {
     if (sender.url?.split('?')[0] !== optionsUrl) throw new Error(t('openSettings'));

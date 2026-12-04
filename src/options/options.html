@@ -30,11 +30,17 @@
       <p data-msg="aiDescription"></p>
       <form id="ai">
         <label for="ai-provider" data-msg="provider"></label><select id="ai-provider" name="provider"></select>
+        <div id="ai-custom" hidden>
+          <label for="ai-endpoint" data-msg="aiEndpoint"></label><input type="url" name="endpoint" id="ai-endpoint" placeholder="https://api.example.com/v1" spellcheck="false" aria-describedby="ai-endpoint-help">
+          <p id="ai-endpoint-help" data-msg="aiEndpointHelp"></p>
+        </div>
         <label for="ai-key" data-msg="apiKey"></label><input type="password" id="ai-key" name="token" autocomplete="off">
+        <div id="ai-presets">
+          <label for="ai-preset" data-msg="aiModelPresets"></label><select id="ai-preset" name="preset"><option value="" data-msg="chooseAiModel"></option></select>
+        </div>
         <label for="ai-model" data-msg="model"></label><input id="ai-model" name="model" maxlength="100" spellcheck="false">
-        <div class="row ai-actions"><button data-msg="saveProvider"></button><button type="button" id="ai-forget" data-msg="removeKey" hidden></button></div>
+        <div class="row ai-actions"><button id="ai-save" data-msg="saveProvider"></button><button type="button" id="ai-check" data-msg="checkAi"></button><button type="button" id="ai-forget" data-msg="removeAiSettings" hidden></button></div>
       </form>
-      <button type="button" id="gemini-check" data-msg="checkGemini" hidden></button>
       <details id="ai-diagnostics" hidden><summary data-msg="aiErrorDetails"></summary><pre></pre></details>
       <p id="ai-status" role="status"></p>
     </section>

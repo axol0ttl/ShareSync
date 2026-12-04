@@ -29,17 +29,32 @@
     "apiKey": {
         "message": "API-ключ"
     },
+    "customAiProvider": {
+        "message": "Свой API (совместимый с OpenAI)"
+    },
+    "aiEndpoint": {
+        "message": "Базовый адрес API или адрес chat completions"
+    },
+    "aiEndpointHelp": {
+        "message": "Используйте HTTPS или локальный сервер. API-ключ необязателен. Проверка отправляет короткий тестовый запрос и может расходовать лимит API."
+    },
+    "aiModelPresets": {
+        "message": "Популярные модели"
+    },
+    "chooseAiModel": {
+        "message": "Выберите модель из списка"
+    },
     "model": {
         "message": "Модель"
     },
     "saveProvider": {
         "message": "Сохранить и выбрать"
     },
-    "removeKey": {
-        "message": "Удалить ключ"
+    "removeAiSettings": {
+        "message": "Удалить настройки"
     },
-    "checkGemini": {
-        "message": "Проверить Gemini"
+    "checkAi": {
+        "message": "Проверить подключение"
     },
     "aiErrorDetails": {
         "message": "Подробности ошибки ИИ"
@@ -113,17 +128,23 @@
     "providerSelected": {
         "message": "Выбран {1}."
     },
+    "customAiSelected": {
+        "message": "Выбран свой API."
+    },
     "aiNotConnected": {
         "message": "ИИ ещё не подключён."
     },
     "checkingKeyModel": {
-        "message": "Проверяем сохранённый ключ и модель…"
+        "message": "Проверяем подключение и модель…"
     },
-    "geminiAccessRequired": {
-        "message": "Для проверки нужен доступ расширения к серверу Gemini."
+    "aiAccessRequired": {
+        "message": "Разрешите SyncShare доступ к серверу API."
     },
-    "enterApiKey": {
-        "message": "Введите API-ключ."
+    "enterAiModel": {
+        "message": "Введите ID модели для API."
+    },
+    "invalidAiEndpoint": {
+        "message": "Введите HTTPS-адрес API или HTTP-адрес на localhost или 127.0.0.1. Укажите ключ в отдельном поле. Уберите параметры запроса и фрагмент из адреса."
     },
     "currentCourse": {
         "message": "Текущий курс · {1}"
@@ -332,11 +353,8 @@
     "checkingAccess": {
         "message": "проверка доступа"
     },
-    "allowGeminiAccess": {
-        "message": "В настройках SyncShare нажмите «Проверить Gemini» и разрешите доступ к серверу Google."
-    },
     "allowProviderAccess": {
-        "message": "Разрешите расширению доступ к серверу провайдера в настройках браузера."
+        "message": "В настройках SyncShare нажмите «Проверить подключение» и разрешите доступ к серверу API."
     },
     "connecting": {
         "message": "соединение"
@@ -401,8 +419,11 @@
     "textGenerationUnsupported": {
         "message": "Модель не поддерживает генерацию текста."
     },
-    "geminiCheckPassed": {
-        "message": "Gemini · Ключ принят, модель {1} доступна."
+    "aiCheckPassed": {
+        "message": "{1} · Подключение подтверждено. Модель {2} доступна."
+    },
+    "aiModelUnavailable": {
+        "message": "Модели нет в списке провайдера. Проверьте ID модели."
     },
     "answersMismatch": {
         "message": "Не удалось сопоставить ответ с полями задания."

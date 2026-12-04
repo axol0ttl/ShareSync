@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { JSDOM } = require('jsdom');
 
-test('selecting subjects preserves legacy URLs and binds them to the current OpenEdu course', async () => {
+test('options preserve legacy subjects and allow checking presets, manual models and custom APIs', async () => {
   const dom = new JSDOM(fs.readFileSync('dist/options.html', 'utf8'), {
     url: 'https://extension.test/options.html?course=A%2BB%2BC', runScripts: 'outside-only'
   });
@@ -12,7 +12,8 @@ test('selecting subjects preserves legacy URLs and binds them to the current Ope
   const byId = id => w.document.getElementById(id);
   const tick = () => new Promise(resolve => setImmediate(resolve));
   const storageListeners = [];
-  let offline = false, grants = 0;
+  let offline = false;
+  const grants = [], checks = [];
   w.fetch = async url => {
     assert.equal(url, 'https://polyvsp.ru/vibpredmet/');
     if (offline) throw new Error('offline');
@@ -21,12 +22,13 @@ test('selecting subjects preserves legacy URLs and binds them to the current Ope
   w.browser = Object.assign(new w.Object(), {
     runtime: { getManifest: () => ({ version:'1.1.1' }), sendMessage: async m => {
       if (m.op === 'check-update') return { value: { status: 'current' } };
-      assert.equal(m.op, 'check-gemini');
-      return {value:{notice:'Gemini · Ключ принят',diagnostic:''}};
+      assert.equal(m.op, 'check-ai');
+      checks.push(m);
+      return { value: { notice: m.provider + ' · Подключение подтверждено', diagnostic: '' } };
     } },
     permissions: { contains: async () => false, request: async ({origins}) => {
-      assert.deepEqual(Array.from(origins),['https://generativelanguage.googleapis.com/*']);
-      grants++; return true;
+      grants.push(...origins);
+      return true;
     } },
     tabs: { query: async () => [] },
     storage: { local: {
@@ -48,23 +50,66 @@ test('selecting subjects preserves legacy URLs and binds them to the current Ope
     await tick();
     assert.equal(storage.aiProvider,'Gemini');
     assert.equal(byId('ai-key').value,'');
-    assert.equal(byId('gemini-check').hidden,false);
-    byId('gemini-check').click();
+    byId('ai-check').click();
     await tick();
-    assert.equal(grants,1);
-    assert.match(byId('ai-status').textContent,/Ключ принят/);
+    assert.deepEqual(grants, ['https://generativelanguage.googleapis.com/*']);
+    assert.equal(checks[0].settings.key, 'demo-google');
+    assert.match(byId('ai-status').textContent, /Подключение подтверждено/);
     byId('ai-provider').value = 'Claude';
     byId('ai-provider').dispatchEvent(new w.Event('change'));
     await tick();
     byId('ai-key').value = 'demo-anthropic';
+    byId('ai-preset').value = 'claude-sonnet-5-5';
+    byId('ai-preset').dispatchEvent(new w.Event('change'));
+    assert.equal(byId('ai-model').value, 'claude-sonnet-5-5');
+    byId('ai-model').value = 'manual-claude-model';
+    byId('ai-model').dispatchEvent(new w.Event('input'));
+    assert.equal(byId('ai-preset').value, '');
+    byId('ai-check').click();
+    await tick();
+    assert.equal(checks.at(-1).provider, 'Claude');
+    assert.equal(checks.at(-1).settings.model, 'manual-claude-model');
+    assert.equal(storage.aiProvider, 'Gemini');
     byId('ai').dispatchEvent(new w.Event('submit', {cancelable:true}));
     await tick();
     assert.equal(storage.aiProvider,'Claude');
+    assert.equal(storage['ai:Claude'].model, 'manual-claude-model');
     byId('ai-forget').click();
     await tick();
     assert.equal(storage['ai:Claude'],undefined);
     assert.equal(storage.aiProvider,undefined);
     assert.equal(storage['ai:Gemini'].key,'demo-google');
+
+    byId('ai-provider').value = 'Custom';
+    byId('ai-provider').dispatchEvent(new w.Event('change'));
+    await tick();
+    assert.equal(byId('ai-presets').hidden, true);
+    assert.equal(byId('ai-custom').hidden, false);
+    assert.equal(byId('ai-key').required, false);
+    byId('ai-model').value = 'custom/model';
+    byId('ai-endpoint').value = 'http://remote.example/v1';
+    byId('ai-check').click();
+    await tick();
+    assert.match(byId('ai-status').textContent, /HTTPS/);
+    assert.equal(checks.length, 2);
+
+    byId('ai-endpoint').value = 'https://api.example/v1/';
+    byId('ai-key').value = 'demo-custom';
+    byId('ai').dispatchEvent(new w.Event('submit', {cancelable:true}));
+    await tick();
+    assert.equal(storage.aiProvider, 'Custom');
+    assert.equal(storage['ai:Custom'].endpoint, 'https://api.example/v1/chat/completions');
+    assert.equal(grants.at(-1), 'https://api.example/*');
+
+    byId('ai-endpoint').value = 'http://127.0.0.1:11434/v1';
+    byId('ai-endpoint').dispatchEvent(new w.Event('input'));
+    byId('ai-check').click();
+    await tick();
+    assert.equal(grants.at(-1), 'http://127.0.0.1/*');
+    assert.equal(checks.at(-1).settings.endpoint, 'http://127.0.0.1:11434/v1/chat/completions');
+    assert.equal(checks.at(-1).settings.key, '');
+    assert.equal(storage['ai:Custom'].endpoint, 'https://api.example/v1/chat/completions');
+
     assert.equal(byId('course').value, 'A+B+C');
     assert.equal(byId('course-list').querySelectorAll('input').length, 3);
     assert.equal(byId('course-list').querySelector('a').href, 'https://vk.com/topic-123');

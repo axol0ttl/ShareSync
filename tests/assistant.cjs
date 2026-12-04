@@ -343,7 +343,9 @@ const aiResponses = {
   ] },
   OpenAI: { host:'api.openai.com', key:'Authorization', format: t => ({output:[{type:'message',content:[{type:'output_text',text:t}]}]}) },
   Claude: { host:'api.anthropic.com', key:'x-api-key', format: t => ({content:[{type:'text',text:t}]}) },
-  DeepSeek: { host:'api.deepseek.com', key:'Authorization', format: t => ({choices:[{message:{content:t}}]}) }
+  DeepSeek: { host:'api.deepseek.com', key:'Authorization', format: t => ({choices:[{message:{content:t}}]}) },
+  Custom: { host:'inference.example:8443', endpoint:'https://inference.example:8443/gateway/v1/chat/completions',
+    key:'Authorization', format: t => ({choices:[{message:{content:t}}]}) }
 };
 
 for (const [name, api] of Object.entries(aiResponses)) {
@@ -357,14 +359,15 @@ for (const [name, api] of Object.entries(aiResponses)) {
     const html = '<form><div class="que ddwtos"><div class="formulation"><div class="qtext">'+drops+'</div>'+cards+places+'</div></div></form>';
     const indices = [2,0,5,1,3,4];
     let calls = 0;
-    const page = extension({ aiProvider:name, ['ai:'+name]:{key:'test-'+name,model:'test-model'} }, (url, request) => {
+    const page = extension({ aiProvider:name, ['ai:'+name]:{key:'test-'+name,model:'test-model',endpoint:api.endpoint} }, (url, request) => {
       calls++;
       assert.equal(new URL(url).host,api.host);
+      if (api.endpoint) assert.equal(url, api.endpoint);
       assert.match(request.headers[api.key],new RegExp('test-'+name+'$'));
       assert.equal(request.credentials,'omit');
       assert.match(request.body,/\{\{sub\}\}/);
       assert.match(request.body,/investigators/);
-      assert.doesNotMatch(request.body,/school\.test|spbstu|attempt=|test-(?:OpenAI|Gemini|DeepSeek|Claude)/);
+      assert.doesNotMatch(request.body,/school\.test|spbstu|attempt=|test-(?:OpenAI|Gemini|DeepSeek|Claude|Custom)/);
       return ok(api.format(JSON.stringify({answers:indices.map(i=>[i])})));
     });
     const p = page('https://dl-hum.spbstu.ru/mod/quiz/attempt.php?attempt=81',html);
@@ -450,22 +453,68 @@ test('Gemini network diagnostics distinguish withheld access, failed transport a
   } finally {p.w.close();}
 });
 
-test('Gemini check uses the saved model in a metadata GET and is restricted to extension settings', async () => {
+test('checking a built-in model uses its metadata API and is restricted to extension settings', async () => {
   let calls = 0;
-  const page = extension({'ai:Gemini':{key:'my-key',model:'models/gemini-demo'}, aiProvider:'Claude'}, (url, req) => {
+  const checks = [
+    { provider: 'Gemini', model: 'models/gemini-demo', url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-demo',
+      keyHeader: 'x-goog-api-key', keyValue: 'my-key', response: { name: 'models/gemini-demo', supportedGenerationMethods: ['generateContent'] } },
+    { provider: 'OpenAI', model: 'test-model', url: 'https://api.openai.com/v1/models/test-model',
+      keyHeader: 'Authorization', keyValue: 'Bearer my-key', response: { id: 'test-model' } },
+    { provider: 'Claude', model: 'test-model', url: 'https://api.anthropic.com/v1/models/test-model',
+      keyHeader: 'x-api-key', keyValue: 'my-key', response: { id: 'test-model' } },
+    { provider: 'DeepSeek', model: 'test-model', url: 'https://api.deepseek.com/models',
+      keyHeader: 'Authorization', keyValue: 'Bearer my-key', response: { data: [{ id: 'test-model' }] } },
+    { provider: 'DeepSeek', model: 'missing-model', url: 'https://api.deepseek.com/models',
+      keyHeader: 'Authorization', keyValue: 'Bearer my-key', response: { data: [] }, unavailable: true }
+  ];
+  const page = extension({ aiProvider: 'Claude' }, (url, req) => {
+    const expected = checks[calls];
     calls++;
-    assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/models/gemini-demo');
-    assert.equal(req.method,'GET');
-    assert.equal(req.headers['x-goog-api-key'],'my-key');
+    assert.equal(url, expected.url);
+    assert.equal(req.method, 'GET');
+    assert.equal(req.headers[expected.keyHeader], expected.keyValue);
     assert.equal(req.body,undefined);
-    return ok({name:'models/gemini-demo',supportedGenerationMethods:['generateContent']});
+    return ok(expected.response);
   });
   const options = page('chrome-extension://test/options.html?course=A','');
   const course = page('https://school.test/mod/quiz/attempt.php','',1);
-  const check = {channel:'syncshare',op:'check-gemini'};
   try {
-    assert.match((await course.w.browser.runtime.sendMessage(check)).error,/настройки/);
-    assert.match((await options.w.browser.runtime.sendMessage(check)).value.notice,/модель gemini-demo доступна/);
-    assert.equal(calls,1);
+    for (const { provider, model, unavailable } of checks) {
+      const message = { channel: 'syncshare', op: 'check-ai', provider, settings: { model, key: 'my-key' } };
+      assert.match((await course.w.browser.runtime.sendMessage(message)).error, /настройки/);
+      const result = (await options.w.browser.runtime.sendMessage(message)).value;
+      if (unavailable) assert.match(result.notice, /нет в списке/);
+      else assert.ok(result.notice.includes(`Модель ${model.replace(/^models\//, '')} доступна`));
+    }
+    assert.equal(calls, checks.length);
   } finally {course.w.close(); options.w.close();}
+});
+
+test('checking a custom API uses a test prompt, supports no key and respects host access', async () => {
+  let granted = false, calls = 0;
+  const endpoint = 'http://localhost:11434/v1';
+  const page = extension({}, (url, req) => {
+    calls++;
+    assert.equal(url, endpoint + '/chat/completions');
+    assert.equal(req.method, 'POST');
+    assert.equal(req.redirect, 'error');
+    assert.equal(req.headers.Authorization, undefined);
+    const body = JSON.parse(req.body);
+    assert.equal(body.model, 'local-model');
+    assert.deepEqual(body.messages, [{ role: 'user', content: 'Reply with OK.' }]);
+    return ok({ choices: [{ message: { content: 'OK' } }] });
+  }, { contains: async ({ origins }) => {
+    assert.deepEqual(Array.from(origins), ['http://localhost/*']);
+    return granted;
+  } });
+  const options = page('chrome-extension://test/options.html', '');
+  const send = settings => options.w.browser.runtime.sendMessage({ channel: 'syncshare', op: 'check-ai', provider: 'Custom', settings });
+  try {
+    assert.match((await send({ model: 'local-model', endpoint: 'file:///tmp/api' })).error, /HTTPS/);
+    assert.match((await send({ model: 'local-model', endpoint })).value.notice, /доступ/);
+    assert.equal(calls, 0);
+    granted = true;
+    assert.match((await send({ model: 'local-model', endpoint })).value.notice, /Модель local-model доступна/);
+    assert.equal(calls, 1);
+  } finally { options.w.close(); }
 });

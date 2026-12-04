@@ -29,17 +29,32 @@
     "apiKey": {
         "message": "API key"
     },
+    "customAiProvider": {
+        "message": "Custom (OpenAI-compatible)"
+    },
+    "aiEndpoint": {
+        "message": "API base URL or chat completions URL"
+    },
+    "aiEndpointHelp": {
+        "message": "Use HTTPS or a local server. The API key is optional. Checking this connection sends a short test prompt that may use API credits."
+    },
+    "aiModelPresets": {
+        "message": "Model presets"
+    },
+    "chooseAiModel": {
+        "message": "Choose a preset"
+    },
     "model": {
         "message": "Model"
     },
     "saveProvider": {
         "message": "Save and select"
     },
-    "removeKey": {
-        "message": "Remove key"
+    "removeAiSettings": {
+        "message": "Remove settings"
     },
-    "checkGemini": {
-        "message": "Check Gemini"
+    "checkAi": {
+        "message": "Check connection"
     },
     "aiErrorDetails": {
         "message": "AI error details"
@@ -113,17 +128,23 @@
     "providerSelected": {
         "message": "{1} is selected."
     },
+    "customAiSelected": {
+        "message": "Custom API is selected."
+    },
     "aiNotConnected": {
         "message": "AI is not configured yet."
     },
     "checkingKeyModel": {
-        "message": "Checking your saved key and model…"
+        "message": "Checking the connection and model…"
     },
-    "geminiAccessRequired": {
-        "message": "SyncShare needs access to the Gemini server to run this check."
+    "aiAccessRequired": {
+        "message": "Allow SyncShare to access this API server to continue."
     },
-    "enterApiKey": {
-        "message": "Enter an API key."
+    "enterAiModel": {
+        "message": "Enter the API model ID."
+    },
+    "invalidAiEndpoint": {
+        "message": "Enter an HTTPS API URL or an HTTP URL on localhost or 127.0.0.1. Put credentials in the API key field and omit query parameters and fragments."
     },
     "currentCourse": {
         "message": "Current course · {1}"
@@ -332,11 +353,8 @@
     "checkingAccess": {
         "message": "checking access"
     },
-    "allowGeminiAccess": {
-        "message": "In SyncShare Settings, click “Check Gemini” and grant access to the Google server."
-    },
     "allowProviderAccess": {
-        "message": "Allow SyncShare to access the provider’s server in your browser settings."
+        "message": "In SyncShare Settings, click “Check connection” and grant access to the API server."
     },
     "connecting": {
         "message": "connecting"
@@ -401,8 +419,11 @@
     "textGenerationUnsupported": {
         "message": "The model does not support text generation."
     },
-    "geminiCheckPassed": {
-        "message": "Gemini · Key accepted, model {1} is available."
+    "aiCheckPassed": {
+        "message": "{1} · Connection verified. Model {2} is available."
+    },
+    "aiModelUnavailable": {
+        "message": "The provider did not list this model. Check the model ID."
     },
     "answersMismatch": {
         "message": "Could not match the response to the question fields."
