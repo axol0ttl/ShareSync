@@ -5,6 +5,7 @@ import { checkUpdates } from './updates';
 
 const api = 'https://api.skipedu.xyz';
 const isOpen = url => /^https:\/\/(?:[\w-]+\.)*openedu\.ru(?:\/|$)/i.test(url || '');
+const isQuestionPage = url => url && (isOpen(url) || new URL(url).pathname.endsWith('/mod/quiz/attempt.php'));
 const toFrame = (tab, frameId, payload) => browser.tabs.sendMessage(tab, { channel: 'syncshare-frame', ...payload }, { frameId });
 const optionsUrl = browser.runtime.getURL('options.html');
 
@@ -20,7 +21,10 @@ async function skipPost(path, key, device, payload) {
 }
 
 async function handle(m, sender) {
-  if (m.op === 'check-update' && sender.url?.split(/[?#]/)[0] === optionsUrl) return checkUpdates(m.force === true);
+  if (m.op === 'check-update') {
+    if (sender.url?.split(/[?#]/)[0] === optionsUrl) return checkUpdates(m.force === true);
+    if (sender.tab?.id != null && sender.frameId === 0 && isQuestionPage(sender.url)) return checkUpdates();
+  }
   const language = await getLanguage();
   const t = translator(language);
   const tab = sender.tab?.id;
@@ -40,8 +44,7 @@ async function handle(m, sender) {
   if (tab == null) throw new Error(t('tabUnavailable'));
   switch (m.op) {
     case 'ai':
-      if (!isOpen(sender.url) && !new URL(sender.url).pathname.endsWith('/mod/quiz/attempt.php'))
-        throw new Error(t('openQuestionPage'));
+      if (!isQuestionPage(sender.url)) throw new Error(t('openQuestionPage'));
       return askAI(m.question, t);
     case 'settings':
       await browser.tabs.create({ url: optionsUrl + '?course=' + encodeURIComponent(m.course || '') });

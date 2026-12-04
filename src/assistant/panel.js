@@ -3,6 +3,7 @@ import { courseKey } from './openedu';
 import markUrl from '../icons/icon@48.png';
 import css from '../styles/assistant.css';
 import { languageKey, normalizeLanguage, translator } from '../shared/i18n';
+import { updateStateKey } from '../shared/updates';
 
 function element(tag, text, cls) {
   const el = document.createElement(tag);
@@ -66,15 +67,26 @@ export function panel() {
   const foot = element('footer');
   const fill = button('', () => fillPage(), 'primary');
   const reload = button('', () => refresh(true), 'link');
-  const settings = button('', () => send('settings', { course: currentCourse() }).catch(fail), 'link');
+  const openSettings = () => send('settings', { course: currentCourse() }).catch(fail);
+  const settings = button('', openSettings, 'link');
   const ai = button('', () => refresh(false, true), 'ai');
   const version = element('small', 'SyncShare ' + browser.runtime.getManifest().version, 'version');
-  foot.append(fill, ai, reload, settings, version);
+  const update = button('', openSettings, 'link');
+  update.hidden = true;
+  foot.append(fill, ai, reload, settings, update, version);
   panel.append(head, status, prompt, list, notices, diagnostics, foot);
 
   let reports = [], preference, ready = false, busy = false, pending = false, forceNext = false;
   let asked = false, fillAfterChoice = false;
-  let language, t = translator();
+  let language, latestVersion, t = translator();
+  function showUpdate() {
+    update.hidden = !latestVersion;
+    if (latestVersion) update.textContent = t('updateAvailable', latestVersion);
+  }
+  function displayUpdate(state) {
+    latestVersion = state?.release?.version;
+    showUpdate();
+  }
   function localize(value) {
     language = normalizeLanguage(value);
     t = translator(language);
@@ -87,6 +99,7 @@ export function panel() {
     reload.textContent = t('refresh');
     settings.textContent = t('settings');
     ai.textContent = t('askAi');
+    showUpdate();
   }
   const currentCourse = () => courseKey(location.href) || reports.find(r => r.course)?.course || '';
   const entries = () => reports.flatMap(r => r.entries.map((e, index) => ({ ...e, index, report: r })));
@@ -189,11 +202,15 @@ export function panel() {
   }
   browser.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
+    if (changes[updateStateKey]) displayUpdate(changes[updateStateKey].newValue);
     if (changes[languageKey]) localize(changes[languageKey].newValue);
     if (changes.preference) { preference = changes.preference.newValue; asked = false; draw(); }
     const sourcesChanged = changes.skipKey || Object.keys(changes).some(k => k.startsWith('poly:'));
     if (changes[languageKey] || sourcesChanged) refresh(!!sourcesChanged);
   });
+  root.addEventListener('click', () => {
+    send('check-update').then(displayUpdate).catch(() => {});
+  }, { once: true });
   root.addEventListener('keydown', e => { if (e.key === 'Escape') { toggle(false); launcher.focus(); } });
   browser.storage.local.get(['preference', languageKey]).then(s => {
     if (!language) localize(s[languageKey]);

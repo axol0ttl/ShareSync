@@ -10,15 +10,16 @@ async function until(condition) {
   assert.ok(condition(), 'Timed out waiting for the panel');
 }
 
-function extension(storage, network, permissions) {
+function extension(storage, network, permissions, fetchUpdate = () => ({ ok: false, status: 404 })) {
   const pages = new Map();
   const changes = [];
+  const session = {};
   function context(name, url, html, id) {
     const dom = new JSDOM(html, { url, runScripts:'outside-only' });
     if (id > 0) dom.reconfigure({ windowTop:pages.get(0).w });
     const w = dom.window;
     w.CSS = { escape: s => s };
-    w.fetch = network;
+    w.fetch = (url, options) => url.endsWith('/latest/download/syncshare-version.json') ? fetchUpdate() : network(url, options);
     w.AbortSignal.timeout = AbortSignal.timeout;
     let root;
     const attach = w.Element.prototype.attachShadow;
@@ -35,7 +36,8 @@ function extension(storage, network, permissions) {
     w.browser = Object.assign(new w.Object(), {
       permissions,
       runtime: {
-        getURL: path => 'chrome-extension://test/' + path, getManifest: () => ({ name:'SyncShare',version:'1.0' }),
+        getURL: path => 'chrome-extension://test/' + path,
+        getManifest: () => ({ name: 'SyncShare', version: '1.0', background: { service_worker: 'src/background.js' } }),
         onInstalled: { addListener() {} }, onStartup: { addListener() {} },
         onMessage:{ addListener: f => listeners.push(f) }, sendMessage: msg => background.deliver(msg, sender)
       },
@@ -48,6 +50,9 @@ function extension(storage, network, permissions) {
           const change = Object.fromEntries(Object.entries(data).map(([k,v]) => [k, { newValue:v }]));
           changes.forEach(fn => fn(change, 'local'));
         }
+      }, session: {
+        get: async key => ({ [key]: session[key] }),
+        set: async items => { Object.assign(session, items); }
       }, onChanged:{ addListener: f => changes.push(f) } },
       webNavigation:{ getAllFrames: async () => [...pages.values()].map(p => ({ frameId:p.id,url:p.url })) }
     });
@@ -66,6 +71,24 @@ function extension(storage, network, permissions) {
 const ok = data => Promise.resolve({ ok:true, json:async () => data });
 const textField = (id, question, value='') => '<div class="wrapper-problem-response"><label class="problem-group-label">' +
   question + '</label><input type="text" id="' + id + '" value="' + value + '"></div>';
+
+test('opening the quiz panel checks for updates and shows the newer version', async () => {
+  let requests = 0;
+  const open = extension({ language: 'en' }, () => assert.fail('Unexpected provider request'), undefined, () => {
+    requests++;
+    return ok({ version: '1.1', tag: 'build-8-abcdef0',
+      packages: { 'syncshare-chrome.zip': { size: 4000, digest: 'a'.repeat(64) } } });
+  });
+  const page = open('https://courses.openedu.ru/courses/course-v1:A+B+C/unit', textField('answer', 'What is the capital of France?'));
+  try {
+    await until(() => page.root.querySelector('.status').textContent === 'Fields with answers: 0 of 1.');
+    assert.equal(requests, 0);
+    page.root.querySelector('.launcher').click();
+    await until(() => [...page.root.querySelectorAll('footer button')].some(button =>
+      !button.hidden && button.textContent === 'SyncShare 1.1 is available'));
+    assert.equal(requests, 1);
+  } finally { page.w.close(); }
+});
 
 test('the panel follows the saved language and localizes Gemini service errors', async () => {
   const storage = { aiProvider: 'Gemini', 'ai:Gemini': { key: 'demo-key', model: 'gemini-demo' } };

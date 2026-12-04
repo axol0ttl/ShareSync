@@ -28,6 +28,21 @@ jobs:
       - name: Package Firefox extension
         working-directory: dist
         run: zip -qr "$RUNNER_TEMP/syncshare-firefox.xpi" .
+      - name: Write version file for update checks
+        run: |
+          node <<'NODE'
+          const { createHash } = require('node:crypto');
+          const { readFileSync, writeFileSync } = require('node:fs');
+          const { join } = require('node:path');
+          const { version } = require('./package.json');
+          const { GITHUB_RUN_NUMBER, GITHUB_SHA, RUNNER_TEMP } = process.env;
+          const tag = `build-${GITHUB_RUN_NUMBER}-${GITHUB_SHA.slice(0, 7)}`;
+          const packages = Object.fromEntries(['syncshare-chrome.zip', 'syncshare-firefox.xpi'].map(name => {
+            const bytes = readFileSync(join(RUNNER_TEMP, name));
+            return [name, { size: bytes.length, digest: createHash('sha256').update(bytes).digest('hex') }];
+          }));
+          writeFileSync(join(RUNNER_TEMP, 'syncshare-version.json'), JSON.stringify({ version, tag, packages }) + '\n');
+          NODE
       - name: Prepare release notes
         run: |
           git log -1 --format=%b > "$RUNNER_TEMP/syncshare-release-notes.md"
@@ -38,6 +53,7 @@ jobs:
           path: |
             ${{ runner.temp }}/syncshare-chrome.zip
             ${{ runner.temp }}/syncshare-firefox.xpi
+            ${{ runner.temp }}/syncshare-version.json
             ${{ runner.temp }}/syncshare-release-notes.md
           if-no-files-found: error
           retention-days: 5
@@ -53,14 +69,14 @@ jobs:
         with:
           name: extensions
           path: packages
-      - name: Publish both browser packages
+      - name: Publish browser packages and version file
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           tag="build-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:7}"
-          assets=(packages/syncshare-chrome.zip packages/syncshare-firefox.xpi)
+          assets=(packages/syncshare-chrome.zip packages/syncshare-firefox.xpi packages/syncshare-version.json)
           if [[ "$GITHUB_REF_NAME" == "$DEFAULT_BRANCH" ]]; then
             flags=(--latest)
           else

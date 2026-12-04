@@ -35,72 +35,81 @@ async function until(condition) {
   assert.ok(condition(), 'Timed out waiting for the update');
 }
 
-test('scheduled GitHub checks compare release builds, cache results and reject pre-releases', async () => {
-  const { window } = new JSDOM('', { url: origin + 'background.html', runScripts: 'outside-only' });
+test('the first use checks the GitHub version file once per browser session and manual checks can refresh it', async () => {
   const data = {};
-  const runtimeListeners = [];
-  let startup, alarmListener, alarm;
+  let session = {};
   let requests = 0;
   let runningManifest = manifest;
-  let tag = 'build-8-abcdef0';
-  let prerelease = false;
+  const tag = 'build-8-abcdef0';
   const digest = 'a'.repeat(64);
+  let version = '1.1.2';
+  let malformed = false;
   let badge;
-  window.AbortSignal.timeout = AbortSignal.timeout;
-  window.fetch = async (url, options) => {
-    if (url === origin + 'syncshare-build.json') return json({ build: 7 });
-    assert.ok(url.startsWith('https://api.github.com/repos/axol0ttl/syncshare/'));
-    assert.equal(options.credentials, 'omit');
-    requests++;
-    if (url.endsWith('/releases/latest')) {
-      const asset = name => ({ name, state: 'uploaded', size: 4000, digest: 'sha256:' + digest, browser_download_url: github + tag + '/' + name });
-      return json({ tag_name: tag, prerelease, assets: [asset('syncshare-chrome.zip'), asset('syncshare-firefox.xpi')] });
-    }
-    assert.ok(url.endsWith('/contents/package.json?ref=' + tag));
-    return json({ version: '1.1.1' });
-  };
-  window.browser = Object.assign(new window.Object(), {
-    runtime: {
-      getManifest: () => runningManifest, getURL: path => origin + path,
-      onMessage: { addListener: listener => runtimeListeners.push(listener) },
-      onStartup: { addListener: listener => { startup = listener; } },
-      onInstalled: { addListener() {} }
-    },
-    alarms: { get: async () => alarm, create: (name, options) => { alarm = { name, ...options }; }, onAlarm: { addListener: listener => { alarmListener = listener; } } },
-    action: { setBadgeText: ({ text }) => { badge = text; } },
-    storage: storageFor(data)
-  });
+  const quizPage = { url: 'https://moodle.example/mod/quiz/attempt.php?attempt=1', tab: { id: 1 }, frameId: 0 };
 
-  try {
+  function startBackground() {
+    const { window } = new JSDOM('', { url: origin + 'background.html', runScripts: 'outside-only' });
+    const runtimeListeners = [];
+    window.AbortSignal.timeout = AbortSignal.timeout;
+    window.fetch = async (url, options) => {
+      assert.equal(url, 'https://github.com/axol0ttl/syncshare/releases/latest/download/syncshare-version.json');
+      assert.equal(options.credentials, 'omit');
+      assert.equal(options.cache, 'no-store');
+      requests++;
+      const asset = { size: 4000, digest: malformed ? 'bad digest' : digest };
+      return json({ version, tag, packages: { 'syncshare-chrome.zip': asset, 'syncshare-firefox.xpi': asset } });
+    };
+    window.browser = Object.assign(new window.Object(), {
+      runtime: {
+        getManifest: () => runningManifest, getURL: path => origin + path,
+        onMessage: { addListener: listener => runtimeListeners.push(listener) }
+      },
+      action: { setBadgeText: ({ text }) => { badge = text; } },
+      storage: { ...storageFor(data), session: storageFor(session).local }
+    });
     window.eval(bundle('background'));
-    startup();
-    await until(() => data.syncshareUpdate?.status === 'available' && badge === '↑');
-    assert.equal(alarm.periodInMinutes, 360);
+    const check = (force = false, sender = { url: origin + 'options.html' }) =>
+      runtimeListeners[0]({ channel: 'syncshare', op: 'check-update', force }, sender);
+    return { window, check };
+  }
+
+  let background = startBackground();
+  try {
+    assert.equal(requests, 0);
+    const [panel, settings] = await Promise.all([background.check(false, quizPage), background.check()]);
+    assert.equal(panel.value.status, 'available');
+    assert.equal(settings.value, panel.value);
+    assert.equal(badge, '↑');
     assert.equal(data.syncshareUpdate.release.url, github + tag + '/syncshare-chrome.zip');
     assert.equal(data.syncshareUpdate.release.digest, digest);
-    assert.equal(requests, 2);
-    const check = (force = false) => runtimeListeners[0]({ channel: 'syncshare', op: 'check-update', force }, { url: origin + 'options.html' });
-    await check();
-    assert.equal(requests, 2);
+    assert.equal(requests, 1);
 
-    tag = 'build-9-abcdef0';
-    prerelease = true;
-    assert.equal((await check(true)).value.status, 'current');
+    background.window.close();
+    background = startBackground();
+    assert.equal((await background.check(true, quizPage)).value.status, 'available');
+    assert.equal(requests, 1);
+
+    version = manifest.version;
+    assert.equal((await background.check(true)).value.status, 'current');
+    assert.equal(requests, 2);
     assert.equal(badge, '');
+
+    background.window.close();
+    session = {};
+    version = '1.1.0';
+    runningManifest = { ...manifest, background: { scripts: ['src/background.js'] } };
+    background = startBackground();
+    assert.equal(requests, 2);
+    assert.equal((await background.check()).value.status, 'current');
     assert.equal(requests, 3);
 
-    tag = 'build-7-abcdef0';
-    prerelease = false;
-    data.syncshareUpdate.checkedAt = 0;
-    alarmListener({ name: alarm.name });
-    await until(() => data.syncshareUpdate.checkedAt > 0);
-    assert.equal(data.syncshareUpdate.release, null);
-    assert.equal(requests, 5);
-
-    tag = 'v1.2.0';
-    runningManifest = { ...manifest, background: { scripts: ['src/background.js'] } };
-    assert.equal((await check(true)).value.release.url, github + tag + '/syncshare-firefox.xpi');
-  } finally { window.close(); }
+    version = '1.2.0';
+    malformed = true;
+    assert.equal((await background.check(true)).value.status, 'error');
+    assert.equal(badge, '');
+    malformed = false;
+    assert.equal((await background.check(true)).value.release.url, github + tag + '/syncshare-firefox.xpi');
+  } finally { background.window.close(); }
 });
 
 function directory(files, prefix = '', failWrite = () => false) {
