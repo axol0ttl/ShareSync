@@ -39,7 +39,8 @@ async function init() {
     } finally { selector.disabled = false; }
   };
   showMessage(el('connection'), 'checkingConnection');
-  el('version').textContent = 'SyncShare ' + browser.runtime.getManifest().version;
+  const { name, version } = browser.runtime.getManifest();
+  el('version').textContent = name + ' ' + version;
   setupUpdates().catch(() => {});
   await setupAI();
   const s = await browser.storage.local.get(['preference', 'skipKey']);

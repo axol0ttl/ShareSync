@@ -37,7 +37,7 @@ function extension(storage, network, permissions, fetchUpdate = () => ({ ok: fal
       permissions,
       runtime: {
         getURL: path => 'chrome-extension://test/' + path,
-        getManifest: () => ({ name: 'SyncShare', version: '1.0', background: { service_worker: 'src/background.js' } }),
+        getManifest: () => ({ name: 'ShareSync', version: '1.0', background: { service_worker: 'src/background.js' } }),
         onInstalled: { addListener() {} }, onStartup: { addListener() {} },
         onMessage:{ addListener: f => listeners.push(f) }, sendMessage: msg => background.deliver(msg, sender)
       },
@@ -85,7 +85,7 @@ test('opening the quiz panel checks for updates and shows the newer version', as
     assert.equal(requests, 0);
     page.root.querySelector('.launcher').click();
     await until(() => [...page.root.querySelectorAll('footer button')].some(button =>
-      !button.hidden && button.textContent === 'SyncShare 1.1 is available'));
+      !button.hidden && button.textContent === 'ShareSync 1.1 is available'));
     assert.equal(requests, 1);
   } finally { page.w.close(); }
 });
@@ -385,7 +385,7 @@ for (const [name, api] of Object.entries(aiResponses)) {
     try {
       await until(() => p.root.querySelector('.status').textContent.includes('0 из 6'));
       assert.equal(calls,0);
-      assert.equal(p.root.querySelector('.version').textContent,'SyncShare 1.0');
+      assert.equal(p.root.querySelector('.version').textContent,'ShareSync 1.0');
       p.root.querySelector('.ai').click();
       await until(() => p.root.querySelectorAll('.list details').length === 6);
       assert.deepEqual([...p.root.querySelectorAll('summary b')].map(el=>el.textContent),indices.map(i=>words[i]));

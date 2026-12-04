@@ -1,4 +1,4 @@
-name: Build and release SyncShare
+name: Build and release ShareSync
 
 on:
   push:
@@ -89,6 +89,6 @@ jobs:
             fi
           else
             gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" \
-              --title "SyncShare · Build $GITHUB_RUN_NUMBER" \
+              --title "ShareSync · Build $GITHUB_RUN_NUMBER" \
               --notes-file packages/syncshare-release-notes.md "${flags[@]}"
           fi

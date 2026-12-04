@@ -20,7 +20,7 @@ test('options preserve legacy subjects and allow checking presets, manual models
     return { ok: true, text: async () => '<h2><a href="https://openedu.ru/">Navigation</a></h2><article class="post-content"><h2><a href="/eco/">Экология</a></h2><h2><a href="/math/">Математика</a></h2><h2><a href="https://vk.com/topic-123">Информатика</a></h2><h2><a href="javascript:void(0)">Invalid</a></h2></article>' };
   };
   w.browser = Object.assign(new w.Object(), {
-    runtime: { getManifest: () => ({ version:'1.1.1' }), sendMessage: async m => {
+    runtime: { getManifest: () => ({ name: 'ShareSync', version: '1.1.1' }), sendMessage: async m => {
       if (m.op === 'check-update') return { value: { status: 'current' } };
       assert.equal(m.op, 'check-ai');
       checks.push(m);
@@ -44,7 +44,7 @@ test('options preserve legacy subjects and allow checking presets, manual models
   try {
     w.eval(fs.readFileSync('dist/src/options.js','utf8'));
     await tick();
-    assert.equal(byId('version').textContent, 'SyncShare 1.1.1');
+    assert.equal(byId('version').textContent, 'ShareSync 1.1.1');
     byId('ai-key').value = 'demo-google';
     byId('ai').dispatchEvent(new w.Event('submit', {cancelable:true}));
     await tick();
@@ -139,7 +139,7 @@ test('options preserve legacy subjects and allow checking presets, manual models
     await tick();
     assert.equal(storage.language, 'en');
     assert.equal(w.document.documentElement.lang, 'en');
-    assert.equal(w.document.title, 'Answer sources · SyncShare');
+    assert.equal(w.document.title, 'Answer sources · ShareSync');
     assert.equal(byId('catalog-status').textContent, 'The catalog is unavailable. Showing the saved list.');
     assert.equal(byId('course-search').getAttribute('aria-label'), 'Search subjects');
     assert.equal(byId('course-list').querySelector('input').checked, true);
@@ -149,6 +149,6 @@ test('options preserve legacy subjects and allow checking presets, manual models
     language.dispatchEvent(new w.Event('change'));
     await tick();
     assert.equal(storage.language, 'ru');
-    assert.equal(w.document.title, 'Источники ответов · SyncShare');
+    assert.equal(w.document.title, 'Источники ответов · ShareSync');
   } finally { w.close(); }
 });

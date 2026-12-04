@@ -2,7 +2,7 @@
 
 ## Project Structure
 
-SyncShare is a Chrome and Firefox extension for Moodle and OpenEdu. The in-page panel and platform adapters live in `src/assistant/`. Moodle quiz handlers live in `src/content/quiz/`, background messaging and provider requests in `src/background/`, and settings in `src/options/`. Reusable code lives in `src/shared/`.
+ShareSync is a Chrome and Firefox extension for Moodle and OpenEdu. The in-page panel and platform adapters live in `src/assistant/`. Moodle quiz handlers live in `src/content/quiz/`, background messaging and provider requests in `src/background/`, and settings in `src/options/`. Reusable code lives in `src/shared/`.
 
 Edit `src/manifest.cjs` for manifest changes. Styles, icons, and English and Russian locale files live in `src/styles/`, `src/icons/`, and `src/_locales/`. Integration tests live in `tests/`, and README images live in `screenshots/`.
 

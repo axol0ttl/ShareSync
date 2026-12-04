@@ -6,8 +6,8 @@ const { JSDOM } = require('jsdom');
 const { zipSync, strToU8 } = require('fflate');
 
 const origin = 'chrome-extension://test/';
-const github = 'https://github.com/axol0ttl/syncshare/releases/download/';
-const manifest = { name: 'SyncShare', version: '1.1.1', manifest_version: 3, background: { service_worker: 'src/background.js' } };
+const github = 'https://github.com/axol0ttl/ShareSync/releases/download/';
+const manifest = { name: 'ShareSync', version: '1.1.1', manifest_version: 3, background: { service_worker: 'src/background.js' } };
 const settings = { language: 'en', skipKey: 'saved-skip-key', 'ai:Gemini': { key: 'saved-ai-key' }, preference: 'PolyVSP' };
 const json = value => ({ ok: true, json: async () => value });
 const bundle = name => readFileSync('dist/src/' + name + '.js', 'utf8');
@@ -52,7 +52,7 @@ test('the first use checks the GitHub version file once per browser session and 
     const runtimeListeners = [];
     window.AbortSignal.timeout = AbortSignal.timeout;
     window.fetch = async (url, options) => {
-      assert.equal(url, 'https://github.com/axol0ttl/syncshare/releases/latest/download/syncshare-version.json');
+      assert.equal(url, 'https://github.com/axol0ttl/ShareSync/releases/latest/download/syncshare-version.json');
       assert.equal(options.credentials, 'omit');
       assert.equal(options.cache, 'no-store');
       requests++;
@@ -193,10 +193,10 @@ test('approved Chrome updates verify the folder and package, restore failed writ
   try {
     window.eval(bundle('options'));
     await until(() => !el('install-update').hidden);
-    assert.equal(el('update-title').textContent, 'SyncShare 1.1.2 · build 9 is available');
+    assert.equal(el('update-title').textContent, 'ShareSync 1.1.2 · build 9 is available');
     assert.equal(downloads, 0);
     el('install-update').click();
-    await until(() => el('update-status').textContent.includes('current SyncShare'));
+    await until(() => el('update-status').textContent.includes('current ShareSync'));
     assert.deepEqual(wrong, oldFiles());
     assert.equal(downloads, 0);
 

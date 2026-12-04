@@ -1,6 +1,6 @@
 {
-    "name": "syncshare-extension",
-    "version": "1.2.0",
+    "name": "sharesync",
+    "version": "1.2.1",
     "description": "Answer suggestions for Moodle and OpenEdu quizzes.",
     "main": "main.js",
     "scripts": {
@@ -16,7 +16,7 @@
         "start:firefox": "npm run web-ext -- -u about:debugging#/runtime/this-firefox -u https://school.moodledemo.net/",
         "test": "npm run build:chrome && node --test tests/*.cjs"
     },
-    "repository": "https://github.com/Naloaty/syncshare-extension",
+    "repository": "https://github.com/axol0ttl/ShareSync",
     "keywords": [
         "moodle",
         "quiz"
@@ -24,9 +24,9 @@
     "author": "Naloaty <naloaty.dev@gmail.com>",
     "license": "MIT",
     "bugs": {
-        "url": "https://github.com/Naloaty/syncshare-extension/issues"
+        "url": "https://github.com/axol0ttl/ShareSync/issues"
     },
-    "homepage": "https://github.com/Naloaty/syncshare-extension#readme",
+    "homepage": "https://github.com/axol0ttl/ShareSync#readme",
     "devDependencies": {
         "clean-webpack-plugin": "^4.0.0-alpha.0",
         "copy-webpack-plugin": "^9.0.0",

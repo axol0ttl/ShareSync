@@ -69,7 +69,8 @@ async function exchange(provider, settings, req, method, operation, t) {
   const { key, model } = settings;
   const start = Date.now();
   const origin = new URL(req.url).origin;
-  const log = { [t('utcTime')]: new Date(start).toISOString(), SyncShare: browser.runtime.getManifest().version,
+  const { name, version } = browser.runtime.getManifest();
+  const log = { [t('utcTime')]: new Date(start).toISOString(), [name]: version,
     [t('provider')]: provider, [t('model')]: code(model, key) || t('hidden'), [t('server')]: origin, [t('request')]: method + ' ' + operation };
   const stage = t('requestStage');
   const result = (message, fatal = true) => ({

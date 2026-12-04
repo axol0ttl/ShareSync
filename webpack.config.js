@@ -1,7 +1,7 @@
 const { join } = require('path');
 const CopyPlugin = require('copy-webpack-plugin');
 const PACKAGE = require('./package.json');
-const releaseBuild = process.env.GITHUB_REPOSITORY === 'axol0ttl/syncshare' ? Number(process.env.GITHUB_RUN_NUMBER) || 0 : 0;
+const releaseBuild = process.env.GITHUB_REPOSITORY?.toLowerCase() === 'axol0ttl/sharesync' ? Number(process.env.GITHUB_RUN_NUMBER) || 0 : 0;
 
 module.exports = (env, argv) => ({
     mode: argv.mode,

@@ -33,7 +33,8 @@ export function panel() {
   document.body.append(host);
   const panel = element('section');
   panel.hidden = true;
-  const launcher = button('SyncShare', () => {
+  const manifest = browser.runtime.getManifest();
+  const launcher = button(manifest.name, () => {
     toggle(panel.hidden);
     if (!panel.hidden) refresh(false);
   }, 'launcher');
@@ -70,7 +71,7 @@ export function panel() {
   const openSettings = () => send('settings', { course: currentCourse() }).catch(fail);
   const settings = button('', openSettings, 'link');
   const ai = button('', () => refresh(false, true), 'ai');
-  const version = element('small', 'SyncShare ' + browser.runtime.getManifest().version, 'version');
+  const version = element('small', manifest.name + ' ' + manifest.version, 'version');
   const update = button('', openSettings, 'link');
   update.hidden = true;
   foot.append(fill, ai, reload, settings, update, version);

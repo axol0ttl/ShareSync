@@ -12,7 +12,7 @@
         "message": "Interface language"
     },
     "optionsTitle": {
-        "message": "Answer sources · SyncShare"
+        "message": "Answer sources · ShareSync"
     },
     "answerSources": {
         "message": "Answer sources"
@@ -117,7 +117,7 @@
         "message": "SkipEdu connected."
     },
     "skipRemoved": {
-        "message": "Key removed from SyncShare."
+        "message": "Key removed from ShareSync."
     },
     "preferenceSaved": {
         "message": "Preference saved."
@@ -138,7 +138,7 @@
         "message": "Checking the connection and model…"
     },
     "aiAccessRequired": {
-        "message": "Allow SyncShare to access this API server to continue."
+        "message": "Allow ShareSync to access this API server to continue."
     },
     "enterAiModel": {
         "message": "Enter the API model ID."
@@ -168,7 +168,7 @@
         "message": "Subject selection saved."
     },
     "panelLabel": {
-        "message": "SyncShare suggestions"
+        "message": "ShareSync suggestions"
     },
     "answers": {
         "message": "Answers"
@@ -195,7 +195,7 @@
         "message": "Which source do you prefer?"
     },
     "sourceChoiceExplanation": {
-        "message": "Both sources found an answer. SyncShare will remember your choice for future questions."
+        "message": "Both sources found an answer. ShareSync will remember your choice for future questions."
     },
     "filled": {
         "message": "filled"
@@ -225,7 +225,7 @@
         "message": "The page changed, so suggestions were refreshed."
     },
     "extensionUnavailable": {
-        "message": "SyncShare is unavailable. Refresh the page."
+        "message": "ShareSync is unavailable. Refresh the page."
     },
     "invalidPolyUrl": {
         "message": "Enter an HTTPS link to a page on polyvsp.ru."
@@ -267,7 +267,7 @@
         "message": "Access to suggestions is restricted."
     },
     "openSettings": {
-        "message": "Open SyncShare Settings."
+        "message": "Open ShareSync Settings."
     },
     "skipKeyRejected": {
         "message": "SkipEdu rejected the key."
@@ -291,7 +291,7 @@
         "message": "Open the panel on the course page."
     },
     "unknownCommand": {
-        "message": "Unknown SyncShare command."
+        "message": "Unknown ShareSync command."
     },
     "http400Hint": {
         "message": "check the request parameters"
@@ -354,7 +354,7 @@
         "message": "checking access"
     },
     "allowProviderAccess": {
-        "message": "In SyncShare Settings, click “Check connection” and grant access to the API server."
+        "message": "In ShareSync Settings, click “Check connection” and grant access to the API server."
     },
     "connecting": {
         "message": "connecting"
@@ -390,7 +390,7 @@
         "message": "The connection was interrupted while reading the response."
     },
     "noHttpResponse": {
-        "message": "The browser received no HTTP response. Check your connection and SyncShare’s access to the server."
+        "message": "The browser received no HTTP response. Check your connection and ShareSync’s access to the server."
     },
     "apiStatus": {
         "message": "API status"
@@ -441,22 +441,22 @@
         "message": "Download package"
     },
     "updateAvailable": {
-        "message": "SyncShare {1} is available"
+        "message": "ShareSync {1} is available"
     },
     "updateAvailableBuild": {
-        "message": "SyncShare {1} · build {2} is available"
+        "message": "ShareSync {1} · build {2} is available"
     },
     "updateCurrent": {
-        "message": "SyncShare is up to date."
+        "message": "ShareSync is up to date."
     },
     "updateCheckFailed": {
         "message": "Could not check GitHub for updates. Try again later."
     },
     "updatePickFolder": {
-        "message": "To update and keep your settings, select the folder Chrome loaded SyncShare from."
+        "message": "To update and keep your settings, select the folder Chrome loaded ShareSync from."
     },
     "updateChromeManually": {
-        "message": "Extract the package into the existing SyncShare folder and reload the extension at chrome://extensions."
+        "message": "Extract the package into the existing ShareSync folder and reload the extension at chrome://extensions."
     },
     "updateFirefoxManually": {
         "message": "Download the XPI and select it through “Load Temporary Add-on” at about:debugging."
@@ -465,7 +465,7 @@
         "message": "Downloading and installing the update…"
     },
     "updateWrongFolder": {
-        "message": "Select the folder Chrome loaded the current SyncShare from."
+        "message": "Select the folder Chrome loaded the current ShareSync from."
     },
     "updateDownloadFailed": {
         "message": "Could not download the package from GitHub."

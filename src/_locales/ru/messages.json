@@ -12,7 +12,7 @@
         "message": "Язык интерфейса"
     },
     "optionsTitle": {
-        "message": "Источники ответов · SyncShare"
+        "message": "Источники ответов · ShareSync"
     },
     "answerSources": {
         "message": "Источники ответов"
@@ -117,7 +117,7 @@
         "message": "SkipEdu подключён."
     },
     "skipRemoved": {
-        "message": "Ключ удалён из SyncShare."
+        "message": "Ключ удалён из ShareSync."
     },
     "preferenceSaved": {
         "message": "Предпочтение сохранено."
@@ -138,7 +138,7 @@
         "message": "Проверяем подключение и модель…"
     },
     "aiAccessRequired": {
-        "message": "Разрешите SyncShare доступ к серверу API."
+        "message": "Разрешите ShareSync доступ к серверу API."
     },
     "enterAiModel": {
         "message": "Введите ID модели для API."
@@ -168,7 +168,7 @@
         "message": "Выбор предметов сохранён."
     },
     "panelLabel": {
-        "message": "Подсказки SyncShare"
+        "message": "Подсказки ShareSync"
     },
     "answers": {
         "message": "Ответы"
@@ -267,7 +267,7 @@
         "message": "Доступ к подсказкам ограничен."
     },
     "openSettings": {
-        "message": "Откройте настройки SyncShare."
+        "message": "Откройте настройки ShareSync."
     },
     "skipKeyRejected": {
         "message": "SkipEdu отклонил ключ."
@@ -291,7 +291,7 @@
         "message": "Откройте панель на странице курса."
     },
     "unknownCommand": {
-        "message": "Неизвестная команда SyncShare."
+        "message": "Неизвестная команда ShareSync."
     },
     "http400Hint": {
         "message": "проверьте параметры запроса"
@@ -354,7 +354,7 @@
         "message": "проверка доступа"
     },
     "allowProviderAccess": {
-        "message": "В настройках SyncShare нажмите «Проверить подключение» и разрешите доступ к серверу API."
+        "message": "В настройках ShareSync нажмите «Проверить подключение» и разрешите доступ к серверу API."
     },
     "connecting": {
         "message": "соединение"
@@ -441,22 +441,22 @@
         "message": "Скачать пакет"
     },
     "updateAvailable": {
-        "message": "Доступно обновление SyncShare {1}"
+        "message": "Доступно обновление ShareSync {1}"
     },
     "updateAvailableBuild": {
-        "message": "Доступно обновление SyncShare {1} · сборка {2}"
+        "message": "Доступно обновление ShareSync {1} · сборка {2}"
     },
     "updateCurrent": {
-        "message": "Установлена последняя версия SyncShare."
+        "message": "Установлена последняя версия ShareSync."
     },
     "updateCheckFailed": {
         "message": "Не удалось проверить обновления на GitHub. Попробуйте позже."
     },
     "updatePickFolder": {
-        "message": "Чтобы установить обновление с сохранением настроек, выберите папку, из которой Chrome загрузил SyncShare."
+        "message": "Чтобы установить обновление с сохранением настроек, выберите папку, из которой Chrome загрузил ShareSync."
     },
     "updateChromeManually": {
-        "message": "Распакуйте пакет в ту же папку, из которой загружен SyncShare, и перезагрузите расширение на странице chrome://extensions."
+        "message": "Распакуйте пакет в ту же папку, из которой загружен ShareSync, и перезагрузите расширение на странице chrome://extensions."
     },
     "updateFirefoxManually": {
         "message": "Скачайте XPI и выберите его через «Загрузить временное дополнение» на странице about:debugging."
@@ -465,7 +465,7 @@
         "message": "Скачиваем и устанавливаем обновление…"
     },
     "updateWrongFolder": {
-        "message": "Выберите именно ту папку, из которой Chrome загрузил текущий SyncShare."
+        "message": "Выберите именно ту папку, из которой Chrome загрузил текущий ShareSync."
     },
     "updateDownloadFailed": {
         "message": "Не удалось скачать пакет с GitHub."

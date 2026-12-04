@@ -5,7 +5,7 @@ module.exports = ({ isChrome, PACKAGE }) => {
     });
     const icons = Object.fromEntries([16,24,32,48,64,128].map(size => [size, 'icons/icon@' + size + '.png']));
     return {
-        manifest_version: 3, name: 'SyncShare', version: PACKAGE.version,
+        manifest_version: 3, name: 'ShareSync', version: PACKAGE.version,
         description: '__MSG_extensionDescription__', default_locale: 'en',
         icons,
         permissions: ['storage', 'webNavigation'],
@@ -13,7 +13,7 @@ module.exports = ({ isChrome, PACKAGE }) => {
             'https://generativelanguage.googleapis.com/*', 'https://syncshare.ru/*', 'https://polyvsp.ru/*', 'https://api.skipedu.xyz/*',
             'https://*.openedu.ru/*', 'https://github.com/*', 'https://release-assets.githubusercontent.com/*'],
         optional_host_permissions: ['https://*/*', 'http://localhost/*', 'http://127.0.0.1/*'],
-        action: { default_icon: icons, default_title: 'SyncShare', default_popup: 'options.html' },
+        action: { default_icon: icons, default_title: 'ShareSync', default_popup: 'options.html' },
         options_ui: { page: 'options.html', open_in_tab: true },
         content_scripts: [
             { matches: ['https://*.openedu.ru/*'], js: ['src/assistant.js'], all_frames: true, run_at: 'document_idle' },
